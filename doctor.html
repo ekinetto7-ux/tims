@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MER-MED 医者モード・電子カルテ＆予約システム</title>
+    <title>MER-MED 医者モード・電子カルテ＆詳細オーダーシステム</title>
     <style>
         :root {
             --bg-dark: #070d14;
@@ -145,7 +145,7 @@
             font-family: inherit;
         }
         input:focus, select:focus, textarea:focus { border-color: var(--med-cyan); }
-        textarea { resize: vertical; height: 60px; }
+        textarea { resize: vertical; height: 50px; }
 
         .action-btn {
             width: 100%;
@@ -171,6 +171,54 @@
             margin-top: 6px;
         }
 
+        /* 検査・処置の専用詳細画面（ポップアップモーダル） */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(3, 8, 14, 0.85);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-box {
+            background: #111d2a;
+            border: 2px solid var(--med-cyan);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 480px;
+            padding: 20px;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.8);
+        }
+        .modal-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--med-cyan);
+            margin-bottom: 12px;
+            border-bottom: 1px solid #22354a;
+            padding-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .detail-option-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .detail-opt-btn {
+            background: #1a2a3a;
+            border: 1px solid #34495e;
+            color: #fff;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            text-align: center;
+        }
+        .detail-opt-btn:hover { background: #0984e3; border-color: #00cec9; }
+
         /* 生体モニター */
         .monitor-box {
             background: #03080c;
@@ -190,12 +238,12 @@
         canvas {
             display: block;
             width: 100%;
-            height: 100px;
+            height: 90px;
             background: radial-gradient(circle, #071915 0%, #020806 100%);
             border-radius: 6px;
         }
 
-        /* タブ切り替え（カルテ vs 予約待ち一覧） */
+        /* タブ切り替え */
         .tab-bar {
             display: flex;
             gap: 5px;
@@ -251,10 +299,7 @@
         }
 
         /* 予約待ちリスト */
-        .queue-list {
-            max-height: 250px;
-            overflow-y: auto;
-        }
+        .queue-list { max-height: 220px; overflow-y: auto; }
         .queue-item {
             background: #13202e;
             padding: 10px;
@@ -267,14 +312,30 @@
             cursor: pointer;
         }
         .queue-item:hover { background: #1b2d40; }
+        .hidden { display: none !important; }
     </style>
 </head>
 <body>
 
+    <!-- 検査・処置ごとの専用詳細画面（ポップアップモーダル） -->
+    <div class="modal-overlay hidden" id="detailModal">
+        <div class="modal-box">
+            <div class="modal-title">
+                <span id="modalTitle">詳細オーダー設定</span>
+                <button class="med-btn" style="padding:2px 6px;" onclick="closeModal()">✕</button>
+            </div>
+            <p id="modalDesc" style="font-size: 12px; color: var(--text-sub); margin-bottom: 12px;">詳細な項目を選択してください。</p>
+            <div class="detail-option-grid" id="modalOptionsContainer">
+                <!-- JSで動的生成 -->
+            </div>
+            <button class="action-btn btn-record" onclick="closeModal()">決定して閉じる</button>
+        </div>
+    </div>
+
     <header>
         <div>
             <h1>🩺 MER-MED 医者モード・電子カルテ＆予約システム</h1>
-            <div style="font-size: 11px; color: #dff9fb;">救命救急・外来受付管理システム</div>
+            <div style="font-size: 11px; color: #dff9fb;">救命救急・詳細検査オーダーシステム</div>
         </div>
         <div class="status-badge">
             担当医: Dr.オリマー | 待合室予約: <strong id="queueCountBadge">0名</strong>
@@ -321,7 +382,7 @@
                 </div>
             </div>
 
-            <!-- 主訴・症状選択 ＆ 詳細メモ -->
+            <!-- 主訴・症状 ＆ 詳細メモ -->
             <div class="section-box">
                 <label>2. 主訴・症状の選択</label>
                 <div class="btn-grid" id="symptomGrid" style="margin-bottom:8px;">
@@ -333,39 +394,39 @@
                     <div class="med-btn emergency" onclick="selectSymptom('緊急外傷・ショック状態', this)">🚨 緊急救命</div>
                 </div>
                 <label>📝 症状の詳細・問診メモ（自由記述）</label>
-                <textarea id="symptomMemo" placeholder="例：昨日の夜から38.5度の発熱あり。水分が取れていない様子。胸部の苦しみを訴えている。" oninput="updateKarte()"></textarea>
+                <textarea id="symptomMemo" placeholder="例：昨日の夜から38.5度の発熱あり。水分が取れていない様子。" oninput="updateKarte()"></textarea>
             </div>
 
-            <!-- 検査オーダー -->
+            <!-- 検査オーダー（クリックで専用画面が開く！） -->
             <div class="section-box">
-                <label>3. 実施した検査</label>
+                <label>3. 検査オーダー（各ボタンで詳細画面が開きます）</label>
                 <div class="btn-grid" id="examGrid">
-                    <div class="med-btn active" onclick="selectExam('聴診・体温測定', this)">🩺 聴診・体温</div>
-                    <div class="med-btn" onclick="selectExam('レントゲン撮影', this)">🩻 レントゲン</div>
-                    <div class="med-btn" onclick="selectExam('血液・PCR検査', this)">🩸 血液検査</div>
-                    <div class="med-btn" onclick="selectExam('全身CTスキャン', this)">🖥️ 全身CT</div>
-                    <div class="med-btn" onclick="selectExam('心電図・エコー', this)">📈 心電図エコー</div>
-                    <div class="med-btn" onclick="selectExam('緊急バイタル監視', this)">⚡ 緊急モニタ</div>
+                    <div class="med-btn active" onclick="openDetailModal('exam', '聴診・バイタル測定', ['胸部・呼吸音 聴診', '血圧・脈拍測定', '体温・SpO2精密測定', '簡易スクリーニング'])">🩺 聴診・体温</div>
+                    <div class="med-btn" onclick="openDetailModal('exam', 'レントゲン撮影', ['胸部X線（肺・心臓）', '腹部X線（腸管・ガス）', '頭部CTスキャン', '四肢・骨折部 X線'])">🩻 レントゲン</div>
+                    <div class="med-btn" onclick="openDetailModal('exam', '血液・PCR検査', ['末梢血液一般（血算）', '生化学検査（肝・腎機能）', 'コロナ・インフルPCR', '炎症反応（CRP定量）'])">🩸 血液検査</div>
+                    <div class="med-btn" onclick="openDetailModal('exam', '全身CT・MRI', ['頭部・脳血管MRI', '胸腹部造影CT', '骨盤部3D-CT', '脊椎MRI検査'])">🖥️ 全身CT/MRI</div>
+                    <div class="med-btn" onclick="openDetailModal('exam', '心電図・エコー', ['12誘導心電図検査', '心エコー（超音波）', '腹部エコー検査', '頸動脈エコー'])">📈 心電図エコー</div>
+                    <div class="med-btn emergency" onclick="openDetailModal('exam', '緊急バイタル監視', ['JCS意識レベル判定', 'CPA監視モニター', '中心静脈圧測定', '動脈血ガス分析'])">⚡ 緊急モニタ</div>
                 </div>
             </div>
 
-            <!-- 処置・処方薬 -->
+            <!-- 処置・処方薬オーダー（クリックで専用画面が開く！） -->
             <div class="section-box">
-                <label>4. 処置・処方薬オーダー</label>
+                <label>4. 処置・処方薬オーダー（各ボタンで詳細画面が開きます）</label>
                 <div class="btn-grid" id="treatmentGrid">
-                    <div class="med-btn active" onclick="selectTreatment('解熱鎮痛剤・うがい薬', this)">💊 お薬処方</div>
-                    <div class="med-btn" onclick="selectTreatment('消毒・包帯固定処置', this)">🩹 消毒・包帯</div>
-                    <div class="med-btn" onclick="selectTreatment('栄養・水分点滴投与', this)">💧 点滴投与</div>
-                    <div class="med-btn" onclick="selectTreatment('ギプス固定・安静指示', this)">🩼 ギプス固定</div>
-                    <div class="med-btn" onclick="selectTreatment('ゲキカラ栄養剤投与', this)">🧪 特別栄養剤</div>
-                    <div class="med-btn emergency" onclick="selectTreatment('緊急オペ完了・集中治療', this)">🏥 緊急オペ完了</div>
+                    <div class="med-btn active" onclick="openDetailModal('treatment', 'お薬処方', ['解熱鎮痛剤（カロナール）', '総合感冒薬（PL配合）', '抗菌薬（抗生剤）', '胃腸薬・整腸剤'])">💊 お薬処方</div>
+                    <div class="med-btn" onclick="openDetailModal('treatment', '消毒・包帯固定', ['創傷洗浄・消毒処置', '縫合・抜糸処置', '伸縮包帯固定', '火傷クールダウン処置'])">🩹 消毒・包帯</div>
+                    <div class="med-btn" onclick="openDetailModal('treatment', '点滴・水分補給', ['生理食塩液 500ml', 'ビタミン・栄養剤点滴', '電解質維持液', 'ブドウ糖液点滴'])">💧 点滴投与</div>
+                    <div class="med-btn" onclick="openDetailModal('treatment', 'ギプス・固定', ['上肢（腕）ギプス固定', '下肢（足）ギプス固定', '頸椎カラー固定', '三角巾・副子固定'])">🩼 ギプス固定</div>
+                    <div class="med-btn" onclick="openDetailModal('treatment', 'ゲキカラ栄養剤', ['特製ゲキカラエナジー液', '高カロリー輸液', '即効性リカバリー剤', 'スペシャル栄養ドリンク'])">🧪 特別栄養剤</div>
+                    <div class="med-btn emergency" onclick="openDetailModal('treatment', '緊急オペ・ICU', ['緊急外科手術（MER出動）', '気管挿管・人工呼吸器', 'AED・電気ショック処置', 'ICU集中治療室管理'])">🏥 緊急オペ</div>
                 </div>
             </div>
 
             <button class="action-btn btn-record" onclick="saveKarteRecord()">💾 電子カルテ確定・処方箋を発行する</button>
         </div>
 
-        <!-- 右側：生体モニター ＆ タブ（カルテ／予約一覧） -->
+        <!-- 右側：生体モニター ＆ タブ -->
         <div class="panel">
             <div class="panel-title">
                 <span>💓 リアルタイム生体モニター (ECG)</span>
@@ -378,16 +439,14 @@
                     <span style="color:#00cec9;">SpO2: <span id="spo2Val">99</span> %</span>
                     <span style="color:#ffa502;">BP: <span id="bpVal">118/76</span></span>
                 </div>
-                <canvas id="ecgCanvas" width="380" height="100"></canvas>
+                <canvas id="ecgCanvas" width="380" height="90"></canvas>
             </div>
 
-            <!-- タブ切り替え -->
             <div class="tab-bar">
                 <div class="tab-btn active" id="tabKarte" onclick="switchTab('karte')">📄 診察中カルテ</div>
-                <div class="tab-btn" id="tabQueue" onclick="switchTab('queue')">👥 予約・待合室リスト (<span id="queueCountTab">0</span>)</div>
+                <div class="tab-btn" id="tabQueue" onclick="switchTab('queue')">👥 予約・待合室 (<span id="queueCountTab">0</span>)</div>
             </div>
 
-            <!-- カルテビュー -->
             <div id="viewKarte">
                 <div class="karte-paper" id="kartePreview">
                     <div class="karte-header">
@@ -401,8 +460,8 @@
                         <strong style="color:#e74c3c;">【問診メモ】：</strong><br>
                         <span id="kvMemo" style="color:#2f3542; font-style:italic;">（詳細メモなし）</span>
                     </div>
-                    <div class="karte-row"><strong>実施検査：</strong><span id="kvExam">聴診・体温測定</span></div>
-                    <div class="karte-row"><strong>処置・処方：</strong><span id="kvTreatment">解熱鎮痛剤・うがい薬</span></div>
+                    <div class="karte-row"><strong>選択検査：</strong><span id="kvExam">聴診・体温測定</span></div>
+                    <div class="karte-row"><strong>選択処置：</strong><span id="kvTreatment">お薬処方</span></div>
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <span class="karte-stamp" id="kvStamp">診察完了・処方済</span>
                         <span style="font-size:10px; color:#57606f;">MER総合病院 端末No.01</span>
@@ -410,7 +469,6 @@
                 </div>
             </div>
 
-            <!-- 予約待ちビュー -->
             <div id="viewQueue" style="display:none;">
                 <div class="panel-title" style="margin-bottom:8px;">
                     <span>👥 待合室の患者予約リスト</span>
@@ -424,10 +482,10 @@
     </main>
 
     <script>
-        const STORAGE_KEY = 'doctor_mer_simulator_v2';
+        const STORAGE_KEY = 'doctor_mer_simulator_v3';
         let currentSymptom = '発熱・かぜ症状';
-        let currentExam = '聴診・体温測定';
-        let currentTreatment = '解熱鎮痛剤・うがい薬';
+        let currentExam = '聴診・体温測定（基本バイタル）';
+        let currentTreatment = 'お薬処方（解熱鎮痛剤）';
 
         function loadData() {
             try {
@@ -439,6 +497,36 @@
 
         function saveData(data) {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        }
+
+        // 🌟 ボタンごとに別々の詳細画面（モーダル）を開く仕組み
+        function openDetailModal(type, title, options) {
+            const modal = document.getElementById('detailModal');
+            document.getElementById('modalTitle').innerText = `🔬 ${title} - 詳細オーダー`;
+            document.getElementById('modalDesc').innerText = `以下の項目から詳細を選択してください：`;
+            
+            const container = document.getElementById('modalOptionsContainer');
+            container.innerHTML = options.map(opt => `
+                <div class="detail-opt-btn" onclick="selectDetailOption('${type}', '${title} : ${opt}')">
+                    ✔ ${opt}
+                </div>
+            `).join('');
+
+            modal.classList.remove('hidden');
+        }
+
+        function selectDetailOption(type, resultText) {
+            if (type === 'exam') {
+                currentExam = resultText;
+            } else {
+                currentTreatment = resultText;
+            }
+            updateKarte();
+            closeModal();
+        }
+
+        function closeModal() {
+            document.getElementById('detailModal').classList.add('hidden');
         }
 
         function switchTab(mode) {
@@ -461,19 +549,10 @@
             const triage = document.getElementById('regTriage').value;
             const symptomBrief = document.getElementById('regSymptomBrief').value.trim() || '一般診療';
 
-            if (!name) {
-                alert('⚠️ 患者氏名を入力してください');
-                return;
-            }
+            if (!name) { alert('⚠️ 患者氏名を入力してください'); return; }
 
             const data = loadData();
-            data.queue.push({
-                id: Date.now(),
-                name: name,
-                triage: triage,
-                symptom: symptomBrief,
-                memo: symptomBrief
-            });
+            data.queue.push({ id: Date.now(), name: name, triage: triage, symptom: symptomBrief, memo: symptomBrief });
             saveData(data);
 
             document.getElementById('regName').value = '';
@@ -516,7 +595,7 @@
             const idx = data.queue.findIndex(q => q.id === id);
             if (idx !== -1) {
                 const pat = data.queue[idx];
-                data.queue.splice(idx, 1); // リストから外す
+                data.queue.splice(idx, 1);
                 saveData(data);
 
                 document.getElementById('patientName').value = pat.name;
@@ -549,20 +628,6 @@
             updateKarte();
         }
 
-        function selectExam(val, el) {
-            currentExam = val;
-            document.querySelectorAll('#examGrid .med-btn').forEach(b => b.classList.remove('active'));
-            el.classList.add('active');
-            updateKarte();
-        }
-
-        function selectTreatment(val, el) {
-            currentTreatment = val;
-            document.querySelectorAll('#treatmentGrid .med-btn').forEach(b => b.classList.remove('active'));
-            el.classList.add('active');
-            updateKarte();
-        }
-
         let ecgSpeed = 2.2;
         let ecgColor = '#2ed573';
 
@@ -575,24 +640,21 @@
                 document.getElementById('bpVal').innerText = '118/76';
                 statusEl.innerText = '● NORMAL';
                 statusEl.style.color = '#2ed573';
-                ecgSpeed = 2.0;
-                ecgColor = '#2ed573';
+                ecgSpeed = 2.0; ecgColor = '#2ed573';
             } else if (level === 'yellow') {
                 document.getElementById('hrVal').innerText = '104';
                 document.getElementById('spo2Val').innerText = '95';
                 document.getElementById('bpVal').innerText = '138/88';
                 statusEl.innerText = '▲ CAUTION';
                 statusEl.style.color = '#ffa502';
-                ecgSpeed = 3.2;
-                ecgColor = '#ffa502';
+                ecgSpeed = 3.2; ecgColor = '#ffa502';
             } else {
                 document.getElementById('hrVal').innerText = '148';
                 document.getElementById('spo2Val').innerText = '88';
                 document.getElementById('bpVal').innerText = '82/48';
                 statusEl.innerText = '🚨 EMERGENCY';
                 statusEl.style.color = '#ff4757';
-                ecgSpeed = 4.8;
-                ecgColor = '#ff4757';
+                ecgSpeed = 4.8; ecgColor = '#ff4757';
             }
         }
 
@@ -612,7 +674,7 @@
             document.getElementById('kvTreatment').innerText = currentTreatment;
 
             const stamp = document.getElementById('kvStamp');
-            if (currentTreatment.includes('緊急オペ')) {
+            if (currentTreatment.includes('緊急オペ') || currentTreatment.includes('集中治療')) {
                 stamp.innerText = '救命処置完了・ICU管理';
                 stamp.style.borderColor = '#0984e3';
                 stamp.style.color = '#0984e3';
@@ -625,26 +687,22 @@
 
         function saveKarteRecord() {
             const name = document.getElementById('patientName').value.trim() || '名無し 患者様';
-            const data = loadData();
             if (document.getElementById('triageLevel').value === 'red') {
                 document.getElementById('triageLevel').value = 'green';
                 updateVitals();
                 updateKarte();
             }
-            saveData(data);
-            renderQueue();
-
             const karteEl = document.getElementById('kartePreview');
             karteEl.style.transform = 'scale(0.97)';
             setTimeout(() => { karteEl.style.transform = 'scale(1)'; }, 150);
-            alert(`💾 「${name}様」の電子カルテを確定し、処方箋を発行しました！`);
+            alert(`💾 「${name}様」の電子カルテを確定し、詳細オーダーの処方箋を発行しました！`);
         }
 
         // 心電図アニメーション
         const canvas = document.getElementById('ecgCanvas');
         const ctx = canvas.getContext('2d');
         let scanX = 0;
-        let lastY = 50;
+        let lastY = 45;
 
         function drawECG() {
             ctx.fillStyle = 'rgba(3, 12, 10, 0.08)';
@@ -657,14 +715,14 @@
             }
 
             const nextX = scanX + ecgSpeed;
-            let nextY = 50;
+            let nextY = 45;
             const cycle = nextX % 90;
 
-            if (cycle > 15 && cycle < 22) nextY = 44;
-            else if (cycle >= 28 && cycle < 32) nextY = 58;
-            else if (cycle >= 32 && cycle < 37) nextY = 12;
-            else if (cycle >= 37 && cycle < 42) nextY = 72;
-            else if (cycle >= 52 && cycle < 64) nextY = 38;
+            if (cycle > 15 && cycle < 22) nextY = 38;
+            else if (cycle >= 28 && cycle < 32) nextY = 52;
+            else if (cycle >= 32 && cycle < 37) nextY = 10;
+            else if (cycle >= 37 && cycle < 42) nextY = 65;
+            else if (cycle >= 52 && cycle < 64) nextY = 32;
 
             ctx.strokeStyle = ecgColor;
             ctx.lineWidth = 2.5;
@@ -677,7 +735,7 @@
             lastY = nextY;
             if (scanX > canvas.width) {
                 scanX = 0;
-                lastY = 50;
+                lastY = 45;
             }
             requestAnimationFrame(drawECG);
         }
