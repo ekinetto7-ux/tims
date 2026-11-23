@@ -337,12 +337,11 @@
         </div>
     </div>
 
-        <!-- 6. 管理者モード画面 -->
+            <!-- 6. 管理者モード画面 -->
     <div class="container hidden" id="adminScreen">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <h3 style="margin: 0; color: var(--accent-purple);">🛠️ 管理者モード (PW: 2021)</h3>
             <button class="btn btn-sub" onclick="goToHome()">← 司令室へ戻る</button>
-       
         </div>
         <div style="margin-top: 15px;">
             <label style="font-size: 13px; color: var(--accent-gold);">ピクミン隊列数:</label>
@@ -356,12 +355,18 @@
                 <button class="btn" style="background: linear-gradient(135deg, #e67e22, #d35400);" onclick="unlockAllStagesAndBook()">🚀 全開放</button>
             </div>
             <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.15); margin: 16px 0;">
-            <button class="btn" style="background: linear-gradient(135deg, #009432, #006266); box-shadow: 0 5px 15px rgba(0, 148, 50, 0.4);" onclick="window.open('ticket.html', '_blank')">
-                🎫 駅員切符発券シミュレーターを起動（別画面）
-            </button>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <button class="btn" style="background: linear-gradient(135deg, #009432, #006266); box-shadow: 0 5px 15px rgba(0, 148, 50, 0.4);" onclick="window.open('ticket.html', '_blank')">
+                    🎫 駅員切符発券シミュレーター
+                </button>
+                <button class="btn" style="background: linear-gradient(135deg, #0984e3, #00cec9); box-shadow: 0 5px 15px rgba(9, 132, 227, 0.4);" onclick="window.open('doctor.html', '_blank')">
+                    🩺 医者モード（電子カルテ）
+                </button>
+            </div>
             <div id="adminMsg" style="margin-top: 10px; font-size: 13px; color: var(--accent-green); text-align: center;"></div>
         </div>
     </div>
+
 
     <!-- 7. ゲームプレイ画面 -->
     <div class="container hidden" id="gameScreen">
