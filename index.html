@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ピクミン タイピング大作戦 - Ice Pikmin & Chappy Edition</title>
+    <title>ピクミン タイピング大作戦 - Multi-Input Fixed Edition</title>
     <style>
         :root {
             --bg-dark: #010403;
@@ -196,7 +196,7 @@
 <body>
 
     <h1>🌿 ピクミン タイピング大作戦</h1>
-    <div class="subtitle">Ice Pikmin & Chappy Edition — 氷ピクミン参戦＆ローカルストレージ保存</div>
+    <div class="subtitle">Multi-Input Fixed Edition — マルチ入力完全対応版</div>
 
     <!-- 1. ログイン画面 -->
     <div class="container" id="authScreen">
@@ -320,12 +320,6 @@
             <button class="btn btn-sub" onclick="playClickSound(); goToHome()">← 司令室へ戻る</button>
         </div>
         <div class="rule-content">
-            <h4>💾 ローカルストレージ自動保存</h4>
-            <p>・スコアやステージの進行度、ピクミンの数はブラウザのローカルストレージに自動でセーブされます。</p>
-
-            <h4>❄️ 氷ピクミンについて</h4>
-            <p>・ひんやりクリアな氷ピクミンが選べるようになりました！</p>
-
             <h4>⌨️ マルチ入力システムについて</h4>
             <p>・「チャッピー」を「chappi」のほか、「tyappi」や「cchappi」など、自分の打ちやすい好みのローマ字パターンでスムーズに入力できます！</p>
         </div>
@@ -609,7 +603,7 @@
         let playMode = 'solo';
         let currentWord = null;
         let typedBuffer = "";
-        let activePattern = "";
+        let matchedActivePattern = "";
         let myPoints = 0, aiPoints = 0, comboCount = 0, sprayGauge = 0, isSprayActive = false;
         let aiTimer = null, isGameActive = false, animFrameId = null;
         let squad = [], attackers = [], petals = [];
@@ -647,7 +641,7 @@
             if (!isGameActive) return;
             currentWord = selectedStage.isBoss ? bossList[Math.floor(Math.random() * bossList.length)] : wordList[Math.floor(Math.random() * wordList.length)];
             typedBuffer = "";
-            activePattern = currentWord.patterns[0];
+            matchedActivePattern = currentWord.patterns[0];
             enemy.color = currentWord.color;
             enemy.hp = selectedStage.isBoss ? 200 : 100;
             enemy.maxHp = enemy.hp;
@@ -664,31 +658,40 @@
         function updateRomanGuide(typed) {
             const guide = document.getElementById('romanGuide');
             if (!currentWord) return;
-            let matchedPattern = currentWord.patterns.find(p => p.startsWith(typed));
-            if (!matchedPattern) {
-                matchedPattern = activePattern;
+
+            // 途中まで入力された文字列に一致するパターンを探す
+            let validPattern = currentWord.patterns.find(p => p.startsWith(typed));
+            if (!validPattern) {
+                validPattern = matchedActivePattern; // 一致しなくなったら直前のパターンを維持
             } else {
-                activePattern = matchedPattern;
+                matchedActivePattern = validPattern;
             }
 
             let html = "";
-            for (let i = 0; i < matchedPattern.length; i++) {
-                html += (i < typed.length && typed[i] === matchedPattern[i]) ? `<span class="typed-char">${matchedPattern[i]}</span>` : `<span class="untyped-char">${matchedPattern[i]}</span>`;
+            for (let i = 0; i < validPattern.length; i++) {
+                if (i < typed.length && typed[i] === validPattern[i]) {
+                    html += `<span class="typed-char">${validPattern[i]}</span>`;
+                } else {
+                    html += `<span class="untyped-char">${validPattern[i]}</span>`;
+                }
             }
             guide.innerHTML = html;
         }
 
+        // 🌟 修正された強固なマルチ入力判定リスナー
         window.addEventListener('keydown', (e) => {
             if (!isGameActive || !currentWord) return;
             if (e.key.length > 1 || e.ctrlKey || e.altKey) return;
             const char = e.key.toLowerCase();
-            const next = typedBuffer + char;
+            const nextBuffer = typedBuffer + char;
             const fb = document.getElementById('feedbackMsg');
 
-            const isExact = currentWord.patterns.includes(next);
-            const isValidPrefix = currentWord.patterns.some(p => p.startsWith(next));
+            // 1. いずれかのパターンに完全一致したか（ワードクリア）
+            const matchedCompletePattern = currentWord.patterns.find(p => p === nextBuffer);
+            // 2. いずれかのパターンの途中まで一致しているか（継続）
+            const isValidPrefix = currentWord.patterns.some(p => p.startsWith(nextBuffer));
 
-            if (isExact) {
+            if (matchedCompletePattern) {
                 comboCount++;
                 sprayGauge = Math.min(5, sprayGauge + 1);
                 if (sprayGauge >= 5) isSprayActive = true;
@@ -708,12 +711,13 @@
                 if (myPoints >= selectedStage.goal) setTimeout(() => endGame(true), 300);
                 else nextWord();
             } else if (isValidPrefix) {
-                typedBuffer = next;
+                typedBuffer = nextBuffer;
                 updateRomanGuide(typedBuffer);
                 spawnAttack(false);
                 fb.style.color = "var(--accent-green)";
                 fb.innerText = "🌿 マルチ入力でスムーズに突撃中！";
             } else {
+                // ミスした場合
                 comboCount = 0; sprayGauge = 0; isSprayActive = false;
                 fb.style.color = "var(--accent-red)";
                 fb.innerText = "⚠️ ミス！";
