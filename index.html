@@ -14,9 +14,6 @@
             --accent-blue: #1e90ff;
             --accent-purple: #9b59b6;
             --accent-ice: #70a1ff;
-            --accent-white: #dfe6e9;
-            --accent-pink: #ff7675;
-            --accent-yellow: #ffa502;
             --text-main: #f1f2f6;
             --text-sub: #a4b0be;
         }
@@ -76,7 +73,7 @@
         .btn-book { background: linear-gradient(135deg, #e1b12c, #bc6c25); box-shadow: 0 5px 15px rgba(225, 177, 44, 0.4); }
         .btn-admin { background: linear-gradient(135deg, var(--accent-purple), #8e44ad); box-shadow: 0 5px 15px rgba(155, 89, 182, 0.4); }
         .btn-rule { background: linear-gradient(135deg, #00cec9, #0984e3); box-shadow: 0 5px 15px rgba(0, 206, 201, 0.4); }
-        .btn-file { background: linear-gradient(135deg, var(--accent-orange), #d35400); box-shadow: 0 5px 15px rgba(230, 126, 34, 0.4); }
+        .btn-file { background: linear-gradient(135deg, #e67e22, #d35400); box-shadow: 0 5px 15px rgba(230, 126, 34, 0.4); }
         .btn-sub { background: linear-gradient(135deg, #3742fa, #2f3542); width: auto; padding: 7px 14px; font-size: 12px; }
         
         input[type="text"], input[type="password"], input[type="number"] {
@@ -250,11 +247,11 @@
                 <button class="btn btn-file" onclick="playClickSound(); document.getElementById('importFileBtn').click()">📂 セーブ読込</button>
                 <input type="file" id="importFileBtn" class="hidden" accept=".json" onchange="importSaveFile(event)">
             </div>
-            <button class="btn btn-admin" onclick="playClickSound(); promptAdminPassword()">🛠️ 管理者モード </button>
+            <button class="btn btn-admin" onclick="playClickSound(); promptAdminPassword()">🛠️ 管理者モード (PW: 2021)</button>
         </div>
     </div>
 
-    <!-- 2.5 ピクミン選択画面 (氷ピクミン追加) -->
+    <!-- 2.5 ピクミン選択画面 -->
     <div class="container hidden" id="pikminSelectScreen">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <h3 style="margin: 0; color: var(--accent-gold);">🌿 連れていくピクミンを選択</h3>
@@ -331,17 +328,14 @@
 
             <h4>⌨️ マルチ入力システムについて</h4>
             <p>・「チャッピー」を「chappi」のほか、「tyappi」や「cchappi」など、自分の打ちやすい好みのローマ字パターンでスムーズに入力できます！</p>
-            
-            <h4>✨ 全体出動モードについて</h4>
-            <p>・ピクミン選択で「全体出動」を選ぶと、いろんな色のピクミン（氷ピクミン含む）が画面いっぱいに大集合して一斉に突撃します！</p>
         </div>
     </div>
 
-            <!-- 6. 管理者モード画面 -->
+    <!-- 6. 管理者モード画面 -->
     <div class="container hidden" id="adminScreen">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
             <h3 style="margin: 0; color: var(--accent-purple);">🛠️ 管理者モード (PW: 2021)</h3>
-            <button class="btn btn-sub" onclick="goToHome()">← 司令室へ戻る</button>
+            <button class="btn btn-sub" onclick="playClickSound(); goToHome()">← 司令室へ戻る</button>
         </div>
         <div style="margin-top: 15px;">
             <label style="font-size: 13px; color: var(--accent-gold);">ピクミン隊列数:</label>
@@ -351,22 +345,16 @@
             <label style="font-size: 13px; color: var(--accent-gold);">ステージ解放数 (1〜30):</label>
             <input type="number" id="adminStageInput" value="1" min="1" max="30">
             <div style="display: flex; gap: 10px; margin-top: 10px;">
-                <button class="btn btn-admin" onclick="applyAdminChanges()">💾 保存</button>
-                <button class="btn" style="background: linear-gradient(135deg, #e67e22, #d35400);" onclick="unlockAllStagesAndBook()">🚀 全開放</button>
+                <button class="btn btn-admin" onclick="playClickSound(); applyAdminChanges()">💾 保存</button>
+                <button class="btn" style="background: linear-gradient(135deg, #e67e22, #d35400);" onclick="playClickSound(); unlockAllStagesAndBook()">🚀 全開放</button>
             </div>
             <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.15); margin: 16px 0;">
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
-                <button class="btn" style="background: linear-gradient(135deg, #009432, #006266); box-shadow: 0 5px 15px rgba(0, 148, 50, 0.4);" onclick="window.open('ticket.html', '_blank')">
-                    🎫 駅員切符発券シミュレーター
-                </button>
-                <button class="btn" style="background: linear-gradient(135deg, #0984e3, #00cec9); box-shadow: 0 5px 15px rgba(9, 132, 227, 0.4);" onclick="window.open('doctor.html', '_blank')">
-                    🩺 医者モード（電子カルテ）
-                </button>
-            </div>
+            <button class="btn" style="background: linear-gradient(135deg, #009432, #006266); box-shadow: 0 5px 15px rgba(0, 148, 50, 0.4);" onclick="window.open('ticket.html', '_blank')">
+                🎫 駅員切符発券シミュレーターを起動（別画面）
+            </button>
             <div id="adminMsg" style="margin-top: 10px; font-size: 13px; color: var(--accent-green); text-align: center;"></div>
         </div>
     </div>
-
 
     <!-- 7. ゲームプレイ画面 -->
     <div class="container hidden" id="gameScreen">
@@ -399,7 +387,7 @@
             <div class="target-kanji" id="wordKanji">チャッピー</div>
             <div class="target-kana" id="wordKana">ちゃっぴー</div>
             <div class="roman-guide" id="romanGuide"><span class="untyped-char">chappi</span></div>
-            <div id="feedbackMsg" style="font-size: 14px; font-weight: bold; color: var(--accent-green); min-height: 20px; margin-top: 5px;">チャッピーに向かってピクミンを突撃させよう！</div>
+            <div id="feedbackMsg" style="font-size: 14px; font-weight: bold; color: var(--accent-green); min-height: 20px; margin-top: 5px;">本家のチャッピーに向かってピクミンを突撃させよう！</div>
         </div>
     </div>
 
@@ -461,7 +449,7 @@
             document.getElementById('homePikmin').innerText = `${currentUser.data.pikmin.toLocaleString()} 匹`;
             document.getElementById('homeScore').innerText = `${currentUser.data.score.toLocaleString()} pt`;
             document.getElementById('homeStageProgress').innerText = `Stage ${currentUser.data.maxStage} / 30`;
-            let users = getAllUsers(); users[currentUser.name] = currentUser.data; saveAllUsers(users); // 🔄 ローカルストレージ自動保存
+            let users = getAllUsers(); users[currentUser.name] = currentUser.data; saveAllUsers(users);
         }
 
         function exportSaveFile() {
@@ -550,7 +538,7 @@
             else if (type === 'purple') selectedPikminColor = "#9b59b6";
             else if (type === 'white') selectedPikminColor = "#dfe6e9";
             else if (type === 'winged') selectedPikminColor = "#ff7675";
-            else if (type === 'ice') selectedPikminColor = "#70a1ff"; // ❄️ 氷ピクミンカラー
+            else if (type === 'ice') selectedPikminColor = "#70a1ff";
             else if (type === 'all') { isAllOut = true; selectedPikminColor = "all"; }
         }
 
@@ -576,7 +564,7 @@
         function openRuleModal() { document.getElementById('homeScreen').classList.add('hidden'); document.getElementById('ruleScreen').classList.remove('hidden'); }
 
         function promptAdminPassword() {
-            if (prompt("🛠️ パスワード  === "2021") {
+            if (prompt("🛠️ パスワード (PW: 2021):") === "2021") {
                 document.getElementById('homeScreen').classList.add('hidden');
                 document.getElementById('adminScreen').classList.remove('hidden');
                 document.getElementById('adminPikminInput').value = currentUser.data.pikmin;
@@ -624,7 +612,7 @@
         let activePattern = "";
         let myPoints = 0, aiPoints = 0, comboCount = 0, sprayGauge = 0, isSprayActive = false;
         let aiTimer = null, isGameActive = false, animFrameId = null;
-        let squad = [], attackers = [], quickCarriers = [], popups = [], petals = [];
+        let squad = [], attackers = [], petals = [];
         let enemy = { x: 580, y: 165, scale: 1.2, hp: 100, maxHp: 100, shake: 0, color: "#d63031" };
 
         function startPlay(mode, stage) {
@@ -856,10 +844,6 @@
                 ctx.lineWidth = 1.5; ctx.strokeStyle = "#d36829"; ctx.stroke();
                 ctx.fillStyle = "#1e90ff";
                 ctx.beginPath(); ctx.arc(ex + 3, ey, 7, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = "#000";
-                ctx.beginPath(); ctx.arc(ex + 4, ey, 3.5, 0, Math.PI * 2); ctx.fill();
-                ctx.fillStyle = "#fff";
-                ctx.beginPath(); ctx.arc(ex + 6, ey - 3, 1.5, 0, Math.PI * 2); ctx.fill();
             };
             drawEyeball(-28, -42);
             drawEyeball(14, -40);
@@ -904,4 +888,3 @@
     </script>
 </body>
 </html>
-
