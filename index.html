@@ -558,7 +558,7 @@
         function openRuleModal() { document.getElementById('homeScreen').classList.add('hidden'); document.getElementById('ruleScreen').classList.remove('hidden'); }
 
         function promptAdminPassword() {
-            if (prompt("🛠️ パスワード (PW: 2021):") === "2021") {
+            if (prompt("🛠️ パスワード :") === "2021") {
                 document.getElementById('homeScreen').classList.add('hidden');
                 document.getElementById('adminScreen').classList.remove('hidden');
                 document.getElementById('adminPikminInput').value = currentUser.data.pikmin;
