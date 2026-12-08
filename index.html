@@ -1,302 +1,195 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>日本警察本部 統合移動端末システム (MDT-JP v4.2)</title>
-  <style>
-    :root {
-      --bg-dark: #070d19;
-      --panel-bg: #0f1b2e;
-      --neon-green: #00ff9d;
-      --neon-blue: #00d4ff;
-      --alert-red: #ff3b3b;
-      --warn-yellow: #ffcc00;
-      --border-color: #1f3a60;
-    }
-    * { box-sizing: border-box; }
-    body {
-      background-color: var(--bg-dark);
-      color: #e0f2fe;
-      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", "Courier New", monospace;
-      margin: 0;
-      padding: 10px;
-    }
-    .terminal {
-      max-width: 900px;
-      margin: 0 auto;
-      border: 2px solid var(--neon-blue);
-      border-radius: 6px;
-      background-color: var(--panel-bg);
-      box-shadow: 0 0 20px rgba(0, 212, 255, 0.25);
-      overflow: hidden;
-    }
-    .header {
-      background: linear-gradient(90deg, #091526, #13294b);
-      padding: 12px 16px;
-      border-bottom: 2px solid var(--neon-blue);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
-    .header-title {
-      font-weight: bold;
-      font-size: 1.1rem;
-      color: var(--neon-blue);
-      letter-spacing: 1px;
-    }
-    .status-bar {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      font-size: 0.85rem;
-    }
-    .badge {
-      background: #070d19;
-      border: 1px solid var(--neon-green);
-      color: var(--neon-green);
-      padding: 4px 8px;
-      border-radius: 4px;
-    }
-    .sound-btn {
-      background: #13294b;
-      color: var(--warn-yellow);
-      border: 1px solid var(--warn-yellow);
-      padding: 5px 10px;
-      cursor: pointer;
-      border-radius: 4px;
-      font-weight: bold;
-    }
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      background-color: #091526;
-      border-bottom: 1px solid var(--border-color);
-    }
-    .tab-btn {
-      background: transparent;
-      color: #94a3b8;
-      border: none;
-      border-right: 1px solid var(--border-color);
-      border-bottom: 1px solid var(--border-color);
-      padding: 12px 8px;
-      cursor: pointer;
-      font-weight: bold;
-      font-size: 0.9rem;
-      transition: 0.2s;
-    }
-    .tab-btn:hover { background: #13294b; color: #fff; }
-    .tab-btn.active {
-      background: #16335b;
-      color: var(--neon-blue);
-      border-bottom: 3px solid var(--neon-blue);
-    }
-    .content { padding: 16px; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-
-    .box {
-      background-color: #070d19;
-      border: 1px solid var(--border-color);
-      border-radius: 4px;
-      padding: 14px;
-      margin-top: 12px;
-      line-height: 1.6;
-    }
-    .action-btn {
-      background-color: #13294b;
-      color: var(--neon-blue);
-      border: 1px solid var(--neon-blue);
-      padding: 10px 16px;
-      margin: 5px 5px 5px 0;
-      cursor: pointer;
-      border-radius: 4px;
-      font-weight: bold;
-      font-size: 0.9rem;
-    }
-    .action-btn:hover { background-color: var(--neon-blue); color: #070d19; }
-    .danger-btn {
-      background-color: #3b0d0d;
-      color: var(--alert-red);
-      border: 1px solid var(--alert-red);
-    }
-    .danger-btn:hover { background-color: var(--alert-red); color: #fff; }
-
-    input, select {
-      background-color: #070d19;
-      color: #fff;
-      border: 1px solid var(--neon-blue);
-      padding: 9px;
-      border-radius: 4px;
-      font-size: 0.95rem;
-      margin-bottom: 8px;
-    }
-    .alert-text { color: var(--alert-red); font-weight: bold; }
-    .success-text { color: var(--neon-green); font-weight: bold; }
-    .warn-text { color: var(--warn-yellow); font-weight: bold; }
-
-    /* 指紋スキャン演出 */
-    .scanner {
-      width: 100%;
-      height: 12px;
-      background: #13294b;
-      border-radius: 6px;
-      overflow: hidden;
-      margin: 10px 0;
-      display: none;
-    }
-    .scanner-bar {
-      height: 100%;
-      width: 0%;
-      background: var(--neon-green);
-      transition: width 1.5s linear;
-    }
-    .weapon-status-box {
-      padding: 12px;
-      border: 2px solid var(--alert-red);
-      background: rgba(255, 59, 59, 0.1);
-      border-radius: 4px;
-      margin-bottom: 15px;
-    }
-    .weapon-unlocked {
-      border-color: var(--neon-green);
-      background: rgba(0, 255, 157, 0.1);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>千葉県警 統合移動端末システム (MDT-JP)</title>
+<style>
+*{box-sizing:border-box}
+body{background:#070d19;color:#e0f2fe;font-family:sans-serif;margin:0;padding:10px}
+.term{max-width:860px;margin:0 auto;border:2px solid #00d4ff;border-radius:6px;background:#0f1b2e;overflow:hidden}
+.hdr{background:#091526;padding:12px;border-bottom:2px solid #00d4ff;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.ttl{font-weight:bold;color:#00d4ff;font-size:1.05rem}
+.snd{background:#13294b;color:#ffcc00;border:1px solid #ffcc00;padding:6px 10px;border-radius:4px;cursor:pointer;font-weight:bold}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));background:#091526;border-bottom:1px solid #1f3a60}
+.tbtn{background:none;color:#94a3b8;border:none;border-right:1px solid #1f3a60;border-bottom:1px solid #1f3a60;padding:11px 6px;cursor:pointer;font-weight:bold}
+.tbtn.act{background:#16335b;color:#00d4ff;border-bottom:3px solid #00d4ff}
+.cnt{padding:14px}
+.pnl{display:none}.pnl.act{display:block}
+.box{background:#070d19;border:1px solid #1f3a60;border-radius:4px;padding:12px;margin-top:10px;line-height:1.6}
+.btn{background:#13294b;color:#00d4ff;border:1px solid #00d4ff;padding:9px 14px;margin:5px 5px 5px 0;cursor:pointer;border-radius:4px;font-weight:bold}
+.btn:hover{background:#00d4ff;color:#070d19}
+.dbtn{background:#3b0d0d;color:#ff3b3b;border:1px solid #ff3b3b}
+.dbtn:hover{background:#ff3b3b;color:#fff}
+input,select{background:#070d19;color:#fff;border:1px solid #00d4ff;padding:8px;border-radius:4px;margin-bottom:8px}
+.red{color:#ff3b3b;font-weight:bold}.grn{color:#00ff9d;font-weight:bold}.ylw{color:#ffcc00;font-weight:bold}
+.scn{width:100%;height:10px;background:#13294b;border-radius:5px;overflow:hidden;margin:10px 0;display:none}
+.bar{height:100%;width:0%;background:#00ff9d;transition:width 1.5s linear}
+.wbox{padding:10px;border:2px solid #ff3b3b;background:rgba(255,59,59,.1);border-radius:4px;margin-bottom:10px}
+.wbox.ok{border-color:#00ff9d;background:rgba(0,255,157,.1)}
+</style>
 </head>
 <body>
-
-<div class="terminal">
-  <!-- ヘッダー -->
-  <div class="header">
-    <div class="header-title">🚓 千葉県警 統合移動端末システム (MDT-JP)</div>
-    <div class="status-bar">
-      <span class="badge">階級: <span id="rankDisplay">巡査</span></span>
-      <span class="badge">検挙PT: <span id="scoreDisplay">0</span></span>
-      <button class="sound-btn" id="soundToggle" onclick="toggleSound()">🔊 無線音: ON</button>
-    </div>
+<div class="term">
+  <div class="hdr">
+    <div class="ttl">🚓 千葉県警 統合移動端末システム (MDT-JP)</div>
+    <button type="button" class="snd" id="sndBtn" onclick="tglSnd()">🔊 無線音: ON</button>
   </div>
-
-  <!-- ナビゲーションタブ -->
-  <div class="nav-tabs">
-    <button class="tab-btn active" onclick="switchTab('dispatch')">1. 110番指令・現場対応</button>
-    <button class="tab-btn" onclick="switchTab('weapon')">2. 拳銃・武器使用許可申請</button>
-    <button class="tab-btn" onclick="switchTab('plate')">3. 車両ナンバー照会</button>
-    <button class="tab-btn" onclick="switchTab('wanted')">4. 指名手配・指紋照合</button>
+  <div class="tabs">
+    <button type="button" class="tbtn act" onclick="tab('p1',this)">1. 110番指令・対応</button>
+    <button type="button" class="tbtn" onclick="tab('p2',this)">2. 拳銃使用許可申請</button>
+    <button type="button" class="tbtn" onclick="tab('p3',this)">3. 車両ナンバー照会</button>
+    <button type="button" class="tbtn" onclick="tab('p4',this)">4. 指名手配・指紋照合</button>
   </div>
-
-  <div class="content">
-    <!-- 1. 110番指令・現場対応 -->
-    <div id="dispatch" class="panel active">
-      <h3>📡 通信指令室 緊急無線受信・現場指揮</h3>
-      <button class="action-btn" onclick="receiveDispatch()">▶ 新規110番指令を受信する</button>
-      <div id="dispatchBox" class="box">待機中...「新規110番指令を受信する」を押してパトロールを開始してください。</div>
-      <div id="dispatchActions" style="margin-top: 12px;"></div>
-      <div id="dispatchOutcome" class="box" style="display:none;"></div>
+  <div class="cnt">
+    <div id="p1" class="pnl act">
+      <h3>📡 通信指令室 緊急無線受信</h3>
+      <button type="button" class="btn" onclick="getDisp()">▶ 新規110番指令を受信する</button>
+      <div id="dBox" class="box">待機中...ボタンを押して指令を受信してください。</div>
+      <div id="dAct" style="margin-top:10px"></div>
+      <div id="dOut" class="box" style="display:none"></div>
     </div>
-
-    <!-- 2. 拳銃・武器使用許可申請 -->
-    <div id="weapon" class="panel">
-      <h3>🔫 警察官職務執行法 第7条 拳銃使用許可申請端末</h3>
-      <div id="weaponBanner" class="weapon-status-box">
-        現在の装備状態: <span id="weaponLockState" class="alert-text">【施錠中 / LOCKED】本部長および指令室の使用許可なし</span>
-      </div>
-
+    <div id="p2" class="pnl">
+      <h3>🔫 警職法第7条 拳銃使用許可申請端末</h3>
+      <div id="wBan" class="wbox">装備状態: <span id="wSt" class="red">【施錠中 / LOCKED】使用許可なし</span></div>
       <div class="box">
-        <p><strong>現場状況報告（使用許可の厳格審査）</strong></p>
         <label>対象者の武装状況:</label><br>
-        <select id="threatType" style="width:100%;">
+        <select id="thr" style="width:100%">
           <option value="none">丸腰・抵抗のみ（武器なし）</option>
-          <option value="blunt">鈍器・鉄パイプ所持（威嚇中）</option>
+          <option value="blunt">鈍器・鉄パイプ所持</option>
           <option value="knife">刃物所持（至近距離で襲撃の恐れ）</option>
           <option value="gun">拳銃・猟銃所持（発砲の危険あり）</option>
         </select><br>
-
         <label>周囲の一般市民・人質の危険:</label><br>
-        <select id="civilianDanger" style="width:100%;">
+        <select id="dng" style="width:100%">
           <option value="low">周囲に一般市民なし</option>
           <option value="high">一般市民・人質の生命に差し迫った危険あり</option>
         </select><br>
-
-        <label>警察官による警告（口頭警告・威嚇）:</label><br>
-        <select id="warningGiven" style="width:100%;">
-          <option value="no">未実施（まだ警告していない）</option>
-          <option value="yes">実施済み（「警察だ！武器を捨てろ！」と警告済み）</option>
+        <label>警察官による事前の口頭警告:</label><br>
+        <select id="wrn" style="width:100%">
+          <option value="no">未実施</option>
+          <option value="yes">実施済み（「警察だ！武器を捨てろ！」）</option>
         </select><br>
-
-        <button class="action-btn danger-btn" onclick="requestWeaponAuth()">🚨 本部指令室へ拳銃使用許可を申請する</button>
-        <button class="action-btn" onclick="lockWeapon()">🔒 安全装置施錠（許可返納）</button>
+        <button type="button" class="btn dbtn" onclick="reqWpn()">🚨 本部へ拳銃使用許可を申請</button>
+        <button type="button" class="btn" onclick="lockWpn(false)">🔒 施錠（許可返納）</button>
       </div>
-      <div id="weaponAuthResult" class="box" style="display:none;"></div>
+      <div id="wRes" class="box" style="display:none"></div>
+    </div>    <div id="p3" class="pnl">
+      <h3>🚘 車両ナンバー照会</h3>
+      <p style="font-size:.85rem;color:#94a3b8">テスト番号: <code>12-34</code> / <code>99-99</code> / <code>77-88</code> / <code>44-10</code></p>
+      <input type="text" id="pltIn" placeholder="例: 99-99">
+      <button type="button" class="btn" onclick="chkPlt()">🔍 照会実行</button>
+      <div id="pltRes" class="box">番号を入力して照会してください。</div>
     </div>
-
-    <!-- 3. 車両ナンバー照会 -->
-    <div id="plate" class="panel">
-      <h3>🚘 自動車登録番号（ナンバー）リアルタイム照会</h3>
-      <p style="font-size:0.85rem; color:#94a3b8;">テスト用登録番号: <code>12-34</code> / <code>99-99</code> / <code>77-88</code> / <code>44-10</code></p>
-      <input type="text" id="plateInput" placeholder="4桁番号を入力 (例: 99-99)">
-      <button class="action-btn" onclick="checkPlate()">🔍 データベース照会</button>
-      <div id="plateResult" class="box">ナンバーを入力して照会を実行してください。</div>
-    </div>
-
-    <!-- 4. 指名手配・指紋照合 -->
-    <div id="wanted" class="panel">
-      <h3>🕵️ 重要指名手配リスト ＆ 指紋照合スキャナー</h3>
-      <button class="action-btn" onclick="runFingerprintScan()">🖐️ 採取指紋の高速照合スキャンを実行</button>
-      <div class="scanner" id="scannerWrap"><div class="scanner-bar" id="scannerBar"></div></div>
-      <div id="fingerprintResult" class="box">指紋スキャン待機中...</div>
-
+    <div id="p4" class="pnl">
+      <h3>🕵️ 指名手配リスト ＆ 指紋照合</h3>
+      <button type="button" class="btn" onclick="runScn()">🖐️ 採取指紋のスキャン照合を実行</button>
+      <div class="scn" id="scnW"><div class="bar" id="scnB"></div></div>
+      <div id="fRes" class="box">指紋スキャン待機中...</div>
       <div class="box">
-        <strong>【全国重要指名手配データベース（抜粋）】</strong><br><br>
-        ・<span class="alert-text">[手配No.01] 影山 蓮 (34歳)</span> / 容疑: 強盗致傷・銃刀法違反 / 特徴: 黒パーカー、左頬に傷、拳銃所持の恐れ<br>
-        ・<span class="warn-text">[手配No.02] 佐伯 誠 (41歳)</span> / 容疑: 特殊詐欺主犯格 / 特徴: 銀縁メガネ、黒色セダン(99-99)を使用<br>
-        ・<span class="warn-text">[手配No.03] 桐生 健太 (28歳)</span> / 容疑: 連続車両盗難 / 特徴: 迷彩ジャケット、バール所持
+        <strong>【重要指名手配データベース】</strong><br>
+        ・<span class="red">[No.01] 影山 蓮 (34)</span> / 強盗致傷・銃刀法違反 / 黒パーカー・拳銃所持の恐れ<br>
+        ・<span class="ylw">[No.02] 佐伯 誠 (41)</span> / 特殊詐欺 / 銀縁メガネ・黒セダン(99-99)使用<br>
+        ・<span class="ylw">[No.03] 桐生 健太 (28)</span> / 連続車両盗難 / 迷彩服・バール所持
       </div>
     </div>
   </div>
 </div>
-
 <script>
-  let soundEnabled = true;
-  let score = 0;
-  let weaponAuthorized = false;
-  let currentCase = null;
+let snd=true, wAuth=false, ctx=null;
+function tone(f,t,d,dl=0){
+  if(!snd)return;
+  if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();
+  if(ctx.state==='suspended')ctx.resume();
+  const o=ctx.createOscillator(),g=ctx.createGain();
+  o.type=t;o.frequency.setValueAtTime(f,ctx.currentTime+dl);
+  g.gain.setValueAtTime(0.12,ctx.currentTime+dl);
+  g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dl+d);
+  o.connect(g);g.connect(ctx.destination);
+  o.start(ctx.currentTime+dl);o.stop(ctx.currentTime+dl+d);
+}
+const beep=()=>tone(880,'sine',0.08);
+const radio=()=>{tone(1200,'square',0.1,0);tone(900,'square',0.1,0.12);tone(1500,'sine',0.2,0.25)};
+const alrt=()=>{tone(600,'sawtooth',0.2,0);tone(450,'sawtooth',0.2,0.25)};
+const unlk=()=>{tone(523,'triangle',0.1,0);tone(659,'triangle',0.1,0.12);tone(784,'triangle',0.2,0.24)};
 
-  // Web Audio API による効果音生成
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function tglSnd(){snd=!snd;document.getElementById('sndBtn').textContent=snd?"🔊 無線音: ON":"🔇 無線音: OFF";if(snd)beep();}
+function tab(id,el){
+  beep();
+  document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('act'));
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('act'));
+  document.getElementById(id).classList.add('act');
+  el.classList.add('act');
+}
+const cases=[
+  {t:"【緊急配備】君津市大井戸付近・盗難車両の逃走事案",d:"盗難車（黒セダン・99-99）が国道127号方面へ猛スピードで逃走中。",opts:[
+    {txt:"パトカーで追尾しつつ周辺署へ緊急配備・検問を要請する",ok:true,msg:"【検挙成功】検問で車両を停止させ、被疑者を現行犯逮捕しました！"},
+    {txt:"警告なしでいきなり拳銃を発砲してタイヤを撃つ",ok:false,msg:"【重大違反】一般道路での無許可発砲は警職法違反です！"},
+    {txt:"追跡を諦めてパトロールに戻る",ok:false,msg:"【未解決】被疑者を取り逃がしました。"}
+  ]},
+  {t:"【凶悪事案】木更津駅西口付近・刃物男による威嚇",d:"サバイバルナイフを持った男が通行人に切りかかろうとしている。口頭警告にも応じず接近中！",opts:[
+    {txt:"拳銃使用許可を申請・取得した上で威嚇および制圧を行う",ok:true,auth:true,msg:"【制圧完了】本部許可のもと適正に制圧し、通行人を保護・逮捕しました！"},
+    {txt:"応援を待ちつつさすまた・警棒で距離を保ち市民を避難させる",ok:true,msg:"【安全確保】市民を避難させ、応援部隊と協力して無傷で取り押さえました！"},
+    {txt:"丸腰のまま単身で素手で飛びかかる",ok:false,msg:"【負傷】刃物相手に素手で挑み負傷しました。"}
+  ]},
+  {t:"【職務質問】深夜のコンビニ駐車場の不審車両",d:"長時間停車中の銀色軽自動車（44-10）。運転手は警察官を見て目を逸らした。",opts:[
+    {txt:"複数名で車両を囲み冷静に免許証提示と職務質問を行う",ok:true,msg:"【検挙成功】無免許運転および指名手配犯と判明し逮捕しました！"},
+    {txt:"最初から拳銃を抜いて窓ガラスを叩く",ok:false,msg:"【過剰対応】武器の確認なしに拳銃を抜くのは規定違反です。"}
+  ]}
+];
+function getDisp(){
+  radio();
+  const c=cases[Math.floor(Math.random()*cases.length)];
+  document.getElementById('dBox').innerHTML=`<span class="ylw">[受信 ${new Date().toLocaleTimeString()}]</span><br><span class="red">${c.t}</span><br>${c.d}`;
+  const act=document.getElementById('dAct');act.innerHTML="";
+  document.getElementById('dOut').style.display="none";
+  c.opts.forEach((o,i)=>{
+    const b=document.createElement('button');b.type="button";b.className="btn";
+    b.textContent=`行動${i+1}: ${o.txt}`;b.onclick=()=>resCase(o);act.appendChild(b);
+  });
+}
+function resCase(o){
+  const out=document.getElementById('dOut');out.style.display="block";
+  if(o.auth&&!wAuth){alrt();out.innerHTML=`<span class="red">【エラー：拳銃使用許可が未承認です！】</span><br>先に「2. 拳銃使用許可申請」タブから本部の許可を取得してください。`;return;}
+  if(o.ok){unlk();out.innerHTML=`<span class="grn">${o.msg}</span>`;if(o.auth)lockWpn(true);}
+  else{alrt();out.innerHTML=`<span class="red">${o.msg}</span>`;}
+  document.getElementById('dAct').innerHTML="";
+}
+function reqWpn(){
+  const t=document.getElementById('thr').value,d=document.getElementById('dng').value,w=document.getElementById('wrn').value;
+  const r=document.getElementById('wRes');r.style.display="block";
+  if(t==="none"){alrt();r.innerHTML=`<span class="red">【申請却下】</span>対象者は丸腰です。警棒・徒手にて対応せよ。`;return;}
+  if(w==="no"&&t!=="gun"){alrt();r.innerHTML=`<span class="ylw">【保留】</span>原則として事前の口頭警告が必要です。警告実施後に再申請せよ。`;return;}
+  if(t==="gun"||(t==="knife"&&d==="high")||(t==="knife"&&w==="yes")){
+    unlk();wAuth=true;document.getElementById('wBan').classList.add('ok');
+    document.getElementById('wSt').className="grn";
+    document.getElementById('wSt').textContent="【使用許可発令 / AUTHORIZED】警職法第7条に基づき使用を許可する";
+    r.innerHTML=`<span class="grn">【本部長・指令室 承認完了】</span>緊急事態につき拳銃の使用を許可する。最小限度で使用せよ！`;
+  }else{alrt();r.innerHTML=`<span class="ylw">【申請却下】</span>現時点ではさすまた・警棒・応援による制圧を優先せよ。`;}
+}
+function lockWpn(silent){
+  if(!silent)beep();wAuth=false;document.getElementById('wBan').classList.remove('ok');
+  document.getElementById('wSt').className="red";document.getElementById('wSt').textContent="【施錠中 / LOCKED】使用許可なし";
+  if(!silent){const r=document.getElementById('wRes');r.style.display="block";r.innerHTML="安全装置を施錠し、許可を返納しました。";}
+}
+const pdb={
+  "12-34":{o:"君津 太郎",c:"白 プリウス",s:"異常なし（車検有効）",d:false},
+  "99-99":{o:"不明（盗難届出済）",c:"黒 クラウン",s:"【手配車両】盗難車・連続窃盗事件に関与！直ちに職務質問せよ",d:true},
+  "77-88":{o:"影山 蓮（重要指名手配中）",c:"黒 ワンボックス",s:"【最重点警戒】凶器所持の恐れあり！単独接触厳禁",d:true},
+  "44-10":{o:"木更津 花子",c:"銀 軽自動車",s:"【要注意】所有者免許取消済み・無免許運転の疑い",d:true}
+};
+function chkPlt(){
+  beep();const v=document.getElementById('pltIn').value.trim(),r=document.getElementById('pltRes');
+  if(pdb[v]){const x=pdb[v];if(x.d)alrt();r.innerHTML=`照会番号: <b>${v}</b><br>所有者: ${x.o}<br>車種: ${x.c}<br>結果: <span class="${x.d?'red':'grn'}">${x.s}</span>`;}
+  else{r.innerHTML=`照会番号: <b>${v||'未入力'}</b><br>該当する手配データはありません。`;}
+}
+function runScn(){
+  radio();const w=document.getElementById('scnW'),b=document.getElementById('scnB'),r=document.getElementById('fRes');
+  w.style.display="block";b.style.width="0%";r.innerHTML="警察庁指紋自動識別システム（AFIS）と照合中...";
+  setTimeout(()=>{b.style.width="100%"},50);
+  setTimeout(()=>{alrt();r.innerHTML=`<span class="red">【照合一致：99.8%】</span>被疑者：<b>影山 蓮（No.01）</b>の指紋と一致！直ちに緊急配備を発令してください。`;},1600);
+}
+</script>
+</body>
+</html>
 
-  function playTone(freq, type, duration, delay = 0) {
-    if (!soundEnabled) return;
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
-    gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(audioCtx.currentTime + delay);
-    osc.stop(audioCtx.currentTime + delay + duration);
-  }
-
-  function playBeep() { playTone(880, 'sine', 0.08); }
-  function playRadioSound() {
-    playTone(1200, 'square', 0.1, 0);
-    playTone(900, 'square', 0.1, 0.12);
-    playTone(1500, 'sine', 0.25, 0.25);
-  }
-  function playAlertSound() {
-    playTone(600, 'sawtooth', 0.25, 0);
-    playTone(450, 'sawtooth', 0.25, 0.28);
-  }
-  function playUnlockSound() {
-    playTone(523, 'triangle', 0.12, 0);
-    playTone(659, 'triangle', 0.12, 0.12);
-    playTone(784, 'triangle', 0.2, 0.24);
-  }
-
-  function toggleSound() {
-    soundEnabled = !soundEnabled;
