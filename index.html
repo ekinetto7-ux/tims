@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>警察庁・千葉県警 統合移動端末システム MDT-PRO</title>
+<title>千葉県警察本部 統合移動端末システム MDT-PRO</title>
 <style>
 *{box-sizing:border-box}
 body{background:#040811;color:#dbeafe;font-family:"Hiragino Kaku Gothic ProN","Meiryo",monospace;margin:0;padding:8px}
@@ -22,46 +22,68 @@ body{background:#040811;color:#dbeafe;font-family:"Hiragino Kaku Gothic ProN","M
 .cnt{padding:14px}
 .pnl{display:none}.pnl.act{display:block}
 .box{background:#050a14;border:1px solid #1e3a8a;border-radius:4px;padding:12px;margin-top:10px;line-height:1.55;font-size:.9rem}
-.btn{background:#0f2342;color:#38bdf8;border:1px solid #38bdf8;padding:8px 13px;margin:4px 4px 4px 0;cursor:pointer;border-radius:4px;font-weight:bold;font-size:.85rem}
+.btn{background:#0f2342;color:#38bdf8;border:1px solid #38bdf8;padding:8px 12px;margin:4px 4px 4px 0;cursor:pointer;border-radius:4px;font-weight:bold;font-size:.83rem}
 .btn:hover{background:#38bdf8;color:#040811}
+.gbtn{background:#064e3b;color:#34d399;border:1px solid #10b981}
+.gbtn:hover{background:#10b981;color:#040811}
 .dbtn{background:#450a0a;color:#f87171;border:1px solid #ef4444}
 .dbtn:hover{background:#ef4444;color:#fff}
 .wbtn{background:#422006;color:#facc15;border:1px solid #eab308}
 .wbtn:hover{background:#eab308;color:#040811}
-input,select,textarea{background:#050a14;color:#fff;border:1px solid #0284c7;padding:8px;border-radius:4px;margin-bottom:8px;font-family:inherit}
+input,select{background:#050a14;color:#fff;border:1px solid #0284c7;padding:8px;border-radius:4px;margin-bottom:8px;font-family:inherit}
 .red{color:#f87171;font-weight:bold}.grn{color:#34d399;font-weight:bold}.ylw{color:#facc15;font-weight:bold}.blu{color:#38bdf8;font-weight:bold}
+.st-bar{display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:8px 12px;border:1px solid #38bdf8;border-radius:4px;margin-bottom:10px;flex-wrap:wrap;gap:6px}
 .wbox{padding:10px;border:2px solid #ef4444;background:rgba(239,68,68,.12);border-radius:4px;margin-bottom:10px}
 .wbox.ok{border-color:#10b981;background:rgba(16,185,129,.12)}
 .scn{width:100%;height:10px;background:#0f2342;border-radius:5px;overflow:hidden;margin:8px 0;display:none}
 .bar{height:100%;width:0%;background:#34d399;transition:width 1.4s linear}
-.log-area{background:#02040a;border-top:2px solid #1e3a8a;padding:10px 14px;max-height:135px;overflow-y:auto;font-size:.8rem;color:#94a3b8}
+.log-area{background:#02040a;border-top:2px solid #1e3a8a;padding:10px 14px;max-height:145px;overflow-y:auto;font-size:.8rem;color:#94a3b8}
 </style>
 </head>
 <body>
 <div class="term">
   <div class="patrol-bar"><div class="p-red" id="pr1"></div><div class="p-red" id="pr2"></div></div>
   <div class="hdr">
-    <div class="ttl">🚓 千葉県警察本部 統合移動端末 MDT-PRO v6.0</div>
+    <div class="ttl">🚓 千葉県警察本部 統合移動端末 MDT-PRO</div>
     <div class="ctrl-grp">
       <button type="button" class="sbtn" id="patBtn" onclick="tglPatrol()">🚨 赤色灯・サイレン: OFF</button>
       <button type="button" class="sbtn" id="sndBtn" onclick="tglSnd()">🔊 無線音: ON</button>
     </div>
   </div>
   <div class="tabs">
-    <button type="button" class="tbtn act" onclick="tab('p1',this)">1. 110番指令室</button>
+    <button type="button" class="tbtn act" onclick="tab('p1',this)">1. 指令・現場ステータス</button>
     <button type="button" class="tbtn" onclick="tab('p2',this)">2. 拳銃使用許可・発砲</button>
     <button type="button" class="tbtn" onclick="tab('p3',this)">3. 車両・Nシステム</button>
     <button type="button" class="tbtn" onclick="tab('p4',this)">4. 指名手配・AFIS</button>
-    <button type="button" class="tbtn" onclick="tab('p5',this)">5. 応援・緊急配備</button>
+    <button type="button" class="tbtn" onclick="tab('p5',this)">5. 現場支援・鑑識手配</button>
   </div>
   <div class="cnt">
-    <!-- タブ1: 110番指令 -->
+    <!-- タブ1: 現場ステータス・指令処理 -->
     <div id="p1" class="pnl act">
-      <h3>📡 通信指令室 緊急無線受信・現場指揮</h3>
-      <button type="button" class="btn" onclick="getDisp()">▶ 新規110番指令を受信する</button>
-      <div id="dBox" class="box">待機中...「新規110番指令を受信する」を押してください。</div>
-      <div id="dAct" style="margin-top:8px"></div>
-      <div id="dOut" class="box" style="display:none"></div>
+      <h3>📡 通信指令室 事案受信 ＆ 現場動態ステータス送信</h3>
+      <div class="st-bar">
+        <span>自車動態（君津1号）: <span id="unitStat" class="grn">【警ら中 / PATROL】</span></span>
+        <button type="button" class="btn" onclick="getDisp()">📥 新規指令を受信</button>
+      </div>
+      <div id="dBox" class="box">現在、未処理の指令はありません。「新規指令を受信」で事案を取得してください。</div>
+
+      <div class="box">
+        <strong>【現場動態ボタン（本部指令室へ自動送信）】</strong><br>
+        <button type="button" class="btn wbtn" onclick="setStat('現場急行中 / EN ROUTE','緊急走行にて現場へ急行中')">🚓 現場急行</button>
+        <button type="button" class="btn" onclick="setStat('現場到着 / ON SCENE','現場到着。周辺安全確認および状況聴取を開始')">📍 現着報告</button>
+        <button type="button" class="btn" onclick="setStat('職務質問・事情聴取中','対象者および関係者に対し事情聴取・所持品検査を実施中')">📋 聴取・職質中</button>
+        <button type="button" class="btn dbtn" onclick="setStat('被疑者確保・現行犯逮捕','被疑者を確保。パトカーへ収容し本署へ連行する')">⛓️ 被疑者確保</button>
+        <button type="button" class="btn gbtn" onclick="setStat('警ら中 / PATROL','事案処理完了。通常警ら業務へ復帰する')">✅ 処理完了（復帰）</button>
+      </div>
+
+      <div class="box">
+        <strong>【本部向け 現場状況電文送信】</strong><br>
+        <input type="text" id="msgIn" style="width:72%" placeholder="現場状況を自由入力（例：対象車両発見、現在追尾中）">
+        <button type="button" class="btn" onclick="sendMsg()">📤 電文送信</button><br>
+        <button type="button" class="btn" onclick="quickMsg('対象者逃走中。人相・服装を手配する')">定型: 逃走手配</button>
+        <button type="button" class="btn" onclick="quickMsg('現場周辺の交通規制および検問配置を要請する')">定型: 検問要請</button>
+        <button type="button" class="btn" onclick="quickMsg('被害届受理および現場実況見分を開始する')">定型: 実況見分</button>
+      </div>
     </div>
 
     <!-- タブ2: 拳銃使用許可・発砲管理 -->
@@ -120,27 +142,28 @@ input,select,textarea{background:#050a14;color:#fff;border:1px solid #0284c7;pad
       </div>
     </div>
 
-    <!-- タブ5: 応援・緊急配備 -->
+    <!-- タブ5: 現場支援・鑑識手配 -->
     <div id="p5" class="pnl">
-      <h3>🚔 管轄エリア 応援部隊要請 ＆ 緊急配備発令</h3>
+      <h3>🚑 現場支援要請（救急・レッカー・鑑識・応援配備）</h3>
       <div class="box">
-        <label>配備・要請対象エリア:</label><br>
+        <label>現場管轄エリア:</label><br>
         <select id="areaSel" style="width:100%">
           <option value="君津市大井戸・国道127号線周辺">君津市大井戸・国道127号線周辺</option>
           <option value="JR君津駅・ロータリー周辺">JR君津駅・ロータリー周辺</option>
           <option value="JR木更津駅西口・港湾エリア">JR木更津駅西口・港湾エリア</option>
           <option value="館山自動車道 君津IC〜木更津南JCT">館山自動車道 君津IC〜木更津南JCT</option>
         </select><br>
-        <label>要請部隊・措置種別:</label><br>
+        <label>要請種別・派遣ユニット:</label><br>
         <select id="unitSel" style="width:100%">
-          <option value="自動車警ら隊（パトカー3台増援）">自動車警ら隊（パトカー3台増援）</option>
-          <option value="交通機動隊・主要交差点の検問封鎖">交通機動隊・主要交差点の検問封鎖</option>
-          <option value="第二機動隊・銃器対策部隊（特殊装備）">第二機動隊・銃器対策部隊（特殊装備）</option>
-          <option value="県警航空隊ヘリコプター（上空追尾）">県警航空隊ヘリコプター（上空追尾）</option>
+          <option value="消防本部 救急隊（負傷者救護・病院搬送）">消防本部 救急隊（負傷者救護・病院搬送）</option>
+          <option value="鑑識課 現場鑑識班（指紋採取・写真撮影）">鑑識課 現場鑑識班（指紋採取・写真撮影）</option>
+          <option value="指定レッカー車（事故車両・放置車両の排除）">指定レッカー車（事故車両・放置車両の排除）</option>
+          <option value="自動車警ら隊・交通機動隊（応援増援・検問）">自動車警ら隊・交通機動隊（応援増援・検問）</option>
+          <option value="第二機動隊・銃器対策部隊（凶悪事案制圧）">第二機動隊・銃器対策部隊（凶悪事案制圧）</option>
         </select><br>
-        <button type="button" class="btn dbtn" onclick="deployUnit()">📡 緊急配備・応援出動を発令</button>
+        <button type="button" class="btn dbtn" onclick="deployUnit()">📡 現場支援・派遣要請を送信</button>
       </div>
-      <div id="depRes" class="box">現在、管轄内に特別配備は発令されていません。</div>
+      <div id="depRes" class="box">現在、要請中の支援部隊はありません。</div>
     </div>
   </div>
 
@@ -201,46 +224,42 @@ function tab(id,el){
   document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('act'));
   document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('act'));
   document.getElementById(id).classList.add('act');el.classList.add('act');
-}const cases=[
-  {t:"【緊急配備】君津市大井戸付近・盗難車両の逃走事案",d:"盗難届出済みの黒セダン（99-99）が国道127号線を南下中。運転手は職務質問を振り切り逃走。",opts:[
-    {txt:"パトカーで追尾しつつ、Nシステム連動と周辺交差点の検問封鎖を要請する",ok:true,msg:"【検挙成功】検問封鎖により車両を停止させ、被疑者を現行犯逮捕しました！"},
-    {txt:"警告なしで走行中の車両へいきなり発砲する",ok:false,msg:"【重大違反】一般道路での無許可発砲は警職法第7条違反です！"},
-    {txt:"追跡を打ち切り待機に戻る",ok:false,msg:"【事案未解決】被疑者車両を取り逃がしました。"}
-  ]},
-  {t:"【凶悪事案】JR木更津駅西口・刃物男による無差別威嚇",d:"サバイバルナイフを持った男が駅ロータリーで暴れており、通行人に切りかかろうとしている！",opts:[
-    {txt:"拳銃使用許可を取得した上で、威嚇・制圧を行う",ok:true,auth:true,msg:"【制圧完了】本部許可のもと適正に制圧し、通行人を保護・被疑者を逮捕しました！"},
-    {txt:"応援・銃器対策部隊を要請しつつ、さすまた・警棒で市民を避難誘導する",ok:true,msg:"【安全確保成功】市民を安全に避難させ、到着した応援部隊と協力して取り押さえました！"},
-    {txt:"丸腰のまま単身で素手で飛びかかる",ok:false,msg:"【負傷】刃物相手に単身突入し負傷しました。"}
-  ]},
-  {t:"【銃器情報】君津IC付近・拳銃所持の指名手配犯潜伏通報",d:"重要指名手配犯・影山蓮（手配01）が白色バン（88-00）で立ち回り先に現れたとの110番通報。",opts:[
-    {txt:"拳銃使用許可を申請・取得し、銃器対策部隊の到着と合わせて包囲制圧する",ok:true,auth:true,msg:"【完全検挙】銃器対策部隊と連携し、発砲させることなく被疑者を確保しました！"},
-    {txt:"1人で車両に近づきドアを開ける",ok:false,msg:"【危険行為】拳銃所持犯への単独接近は極めて危険です！"}
-  ]},
-  {t:"【職務質問】深夜のコンビニ駐車場での不審車両",d:"エンジンをかけたまま長時間停車中の銀色軽自動車（44-10）。運転手は警察官を見て目を逸らした。",opts:[
-    {txt:"複数名で車両の前後を囲み、冷静に免許証提示と職務質問を行う",ok:true,msg:"【検挙成功】照会の結果、無免許運転および手配犯と判明し現行犯逮捕しました！"},
-    {txt:"武器の確認もせず最初から拳銃を抜いて窓を叩く",ok:false,msg:"【規定違反】正当な理由のない拳銃抜銃は懲戒対象です。"}
-  ]}
+}
+const cases=[
+  {id:"指令101",t:"【交通事故】君津市大井戸・国道127号線 追突事故",d:"乗用車2台の追突事故。1台が車線を塞いでおり渋滞発生中。負傷者1名の模様。現場急行し事故処理および交通整理を行え。"},
+  {id:"指令102",t:"【盗難車両】手配車両（黒セダン・99-99）Nシステム検知",d:"盗難届出済みの黒セダン（99-99）が君津市大井戸交差点を通過。発見次第、応援を要請し安全を確保した上で職務質問を実施せよ。"},
+  {id:"指令103",t:"【凶器携帯】JR木更津駅西口・刃物所持者の徘徊通報",d:"サバイバルナイフ様刃物を所持した男が駅周辺を徘徊中との110番通報。市民の避難誘導および制圧・確保に向かえ。"},
+  {id:"指令104",t:"【不審車両】コンビニ駐車場・長時間アイドリング車両",d:"銀色軽自動車（44-10）が深夜から長時間停車中との通報。車内に男1名乗車中。職務質問および車両照会を実施せよ。"},
+  {id:"指令105",t:"【重要手配】君津IC付近・手配車両（白色バン・88-00）目撃",d:"重要指名手配犯・氷室剛志が使用する白色バン（88-00）が君津IC付近で目撃された。銃器対策部隊と連携し配備につけ。"}
 ];
 
 function getDisp(){
   radio();
   const c=cases[Math.floor(Math.random()*cases.length)];
-  addLog(`指令受信: ${c.t}`);
-  document.getElementById('dBox').innerHTML=`<span class="ylw">[受信 ${new Date().toLocaleTimeString()}]</span><br><span class="red">${c.t}</span><br>${c.d}`;
-  const act=document.getElementById('dAct');act.innerHTML="";
-  document.getElementById('dOut').style.display="none";
-  c.opts.forEach((o,i)=>{
-    const b=document.createElement('button');b.type="button";b.className="btn";
-    b.textContent=`行動${i+1}: ${o.txt}`;b.onclick=()=>resCase(o);act.appendChild(b);
-  });
+  addLog(`指令受信 [${c.id}]: ${c.t}`);
+  document.getElementById('dBox').innerHTML=`<span class="ylw">[通信指令室 受信 ${new Date().toLocaleTimeString()} / ${c.id}]</span><br><span class="red">${c.t}</span><br>${c.d}`;
 }
 
-function resCase(o){
-  const out=document.getElementById('dOut');out.style.display="block";
-  if(o.auth&&!wAuth){alrt();out.innerHTML=`<span class="red">【エラー：拳銃使用許可が未承認です！】</span><br>先に「2. 拳銃使用許可・発砲」タブから本部の許可を取得してください。`;return;}
-  if(o.ok){unlk();out.innerHTML=`<span class="grn">${o.msg}</span>`;addLog(`事案解決: ${o.msg}`);if(o.auth)lockWpn(true);}
-  else{alrt();out.innerHTML=`<span class="red">${o.msg}</span>`;addLog(`対応失敗: ${o.msg}`);}
-  document.getElementById('dAct').innerHTML="";
+function setStat(st,desc){
+  beep();
+  const el=document.getElementById('unitStat');
+  el.textContent=`【${st}】`;
+  el.className=st.includes('復帰')?'grn':(st.includes('急行')||st.includes('確保')?'red':'ylw');
+  addLog(`動態送信 [${st}]: ${desc}`);
+}
+
+function sendMsg(){
+  const inp=document.getElementById('msgIn');
+  const txt=inp.value.trim();
+  if(!txt)return;
+  radio();
+  addLog(`現場電文送信: 「${txt}」`);
+  inp.value="";
+}
+
+function quickMsg(txt){
+  radio();
+  addLog(`現場定型電文送信: 「${txt}」`);
 }
 
 function reqWpn(){
@@ -319,11 +338,13 @@ function deployUnit(){
   radio();
   const area=document.getElementById('areaSel').value;
   const unit=document.getElementById('unitSel').value;
-  document.getElementById('depRes').innerHTML=`<span class="grn">【緊急配備・出動指令発令完了】</span><br>配備エリア: <b>${area}</b><br>出動部隊: <b>${unit}</b><br>状況: 各隊現着開始・無線統制チャネル「千葉101」へ切替完了。`;
-  addLog(`緊急配備発令: ${area} / ${unit}`);
+  document.getElementById('depRes').innerHTML=`<span class="grn">【現場支援・派遣手配完了】</span><br>対象エリア: <b>${area}</b><br>手配部隊: <b>${unit}</b><br>状況: 各機関へ出動要請送信完了・到着見込み約5〜8分。`;
+  addLog(`現場支援要請: ${area} / ${unit}`);
 }
 </script>
 </body>
 </html>
+
+
 
 
