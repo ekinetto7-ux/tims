@@ -90,7 +90,7 @@ input,select{background:#050a14;color:#fff;border:1px solid #0284c7;padding:8px;
     <div id="p2" class="pnl">
       <h3>🔫 警職法第7条 拳銃使用許可申請 ＆ 弾薬・発砲管理</h3>
       <div id="wBan" class="wbox">
-        装備状態: <span id="wSt" class="red">【施錠中 / LOCKED】使用許可なし</span> ｜ ニューナンブM60 残弾: <span id="ammo" class="ylw">16 / 16発</span>
+        装備状態: <span id="wSt" class="red">【施錠中 / LOCKED】使用許可なし</span> ｜ ハイキャパ5.1 残弾: <span id="ammo" class="ylw">16 / 16発</span>
       </div>
       <div class="box">
         <label>対象者の武装状況:</label><br>
@@ -281,7 +281,7 @@ function fireWpn(mode){
   if(!wAuth){alrt();r.innerHTML=`<span class="red">【安全装置作動中】</span>使用許可が発令されていません！無許可発砲は厳禁です。`;return;}
   if(ammo<=0){alrt();r.innerHTML=`<span class="red">【弾切れ】</span>残弾0発です。「施錠・弾薬補充」を実行してください。`;return;}
   gunshot();ammo--;
-  document.getElementById('ammo').textContent=`${ammo} / 5 発`;
+  document.getElementById('ammo').textContent=`${ammo} / 16 発`;
   const msg=mode==='warn'?"上空へ威嚇射撃を1発実施。対象者が怯み動きが停止！":"対象者の脚部へ制圧射撃を1発実施。無力化に成功！";
   r.innerHTML=`<span class="ylw">【発砲記録送信完了】</span>${msg}（残弾: ${ammo}発 / 警職法第7条報告書自動作成済み）`;
   addLog(`拳銃発砲実施（残弾${ammo}発）`);
@@ -289,7 +289,7 @@ function fireWpn(mode){
 
 function lockWpn(silent){
   if(!silent)beep();wAuth=false;ammo=5;
-  document.getElementById('ammo').textContent="5 / 5 発";
+  document.getElementById('ammo').textContent="16 / 16 発";
   document.getElementById('wBan').classList.remove('ok');
   document.getElementById('wSt').className="red";document.getElementById('wSt').textContent="【施錠中 / LOCKED】使用許可なし";
   if(!silent){const r=document.getElementById('wRes');r.style.display="block";r.innerHTML="安全装置を施錠し、弾薬補充・許可返納を完了しました。";addLog("拳銃安全装置施錠・許可返納");}
