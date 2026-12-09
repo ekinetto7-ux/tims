@@ -2,349 +2,363 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>千葉県警察本部 統合移動端末システム MDT-PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OIDO TACTICAL OS v3.0｜実戦端末＆公式ルール</title>
 <style>
-*{box-sizing:border-box}
-body{background:#040811;color:#dbeafe;font-family:"Hiragino Kaku Gothic ProN","Meiryo",monospace;margin:0;padding:8px}
-.patrol-bar{height:8px;width:100%;background:#1e293b;display:flex;margin-bottom:6px;border-radius:4px;overflow:hidden}
-.p-red{flex:1;background:#3b0707;transition:0.1s}
-.p-red.on{background:#ff1e1e;box-shadow:0 0 18px #ff1e1e}
-.term{max-width:960px;margin:0 auto;border:2px solid #0284c7;border-radius:6px;background:#0b1324;box-shadow:0 0 25px rgba(2,132,199,.3)}
-.hdr{background:linear-gradient(90deg,#060d1a,#0f2342);padding:10px 14px;border-bottom:2px solid #0284c7;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
-.ttl{font-weight:bold;color:#38bdf8;font-size:1rem;letter-spacing:1px}
-.ctrl-grp{display:flex;gap:6px;flex-wrap:wrap}
-.sbtn{background:#0f172a;color:#facc15;border:1px solid #facc15;padding:5px 9px;border-radius:4px;cursor:pointer;font-weight:bold;font-size:.8rem}
-.sbtn.active{background:#dc2626;color:#fff;border-color:#fca5a5}
-.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));background:#060d1a;border-bottom:1px solid #1e3a8a}
-.tbtn{background:none;color:#94a3b8;border:none;border-right:1px solid #1e3a8a;border-bottom:1px solid #1e3a8a;padding:10px 4px;cursor:pointer;font-weight:bold;font-size:.82rem}
-.tbtn.act{background:#172554;color:#38bdf8;border-bottom:3px solid #38bdf8}
-.cnt{padding:14px}
-.pnl{display:none}.pnl.act{display:block}
-.box{background:#050a14;border:1px solid #1e3a8a;border-radius:4px;padding:12px;margin-top:10px;line-height:1.55;font-size:.9rem}
-.btn{background:#0f2342;color:#38bdf8;border:1px solid #38bdf8;padding:8px 12px;margin:4px 4px 4px 0;cursor:pointer;border-radius:4px;font-weight:bold;font-size:.83rem}
-.btn:hover{background:#38bdf8;color:#040811}
-.gbtn{background:#064e3b;color:#34d399;border:1px solid #10b981}
-.gbtn:hover{background:#10b981;color:#040811}
-.dbtn{background:#450a0a;color:#f87171;border:1px solid #ef4444}
-.dbtn:hover{background:#ef4444;color:#fff}
-.wbtn{background:#422006;color:#facc15;border:1px solid #eab308}
-.wbtn:hover{background:#eab308;color:#040811}
-input,select{background:#050a14;color:#fff;border:1px solid #0284c7;padding:8px;border-radius:4px;margin-bottom:8px;font-family:inherit}
-.red{color:#f87171;font-weight:bold}.grn{color:#34d399;font-weight:bold}.ylw{color:#facc15;font-weight:bold}.blu{color:#38bdf8;font-weight:bold}
-.st-bar{display:flex;justify-content:space-between;align-items:center;background:#0f172a;padding:8px 12px;border:1px solid #38bdf8;border-radius:4px;margin-bottom:10px;flex-wrap:wrap;gap:6px}
-.wbox{padding:10px;border:2px solid #ef4444;background:rgba(239,68,68,.12);border-radius:4px;margin-bottom:10px}
-.wbox.ok{border-color:#10b981;background:rgba(16,185,129,.12)}
-.scn{width:100%;height:10px;background:#0f2342;border-radius:5px;overflow:hidden;margin:8px 0;display:none}
-.bar{height:100%;width:0%;background:#34d399;transition:width 1.4s linear}
-.log-area{background:#02040a;border-top:2px solid #1e3a8a;padding:10px 14px;max-height:145px;overflow-y:auto;font-size:.8rem;color:#94a3b8}
-</style>
-</head>
-<body>
-<div class="term">
-  <div class="patrol-bar"><div class="p-red" id="pr1"></div><div class="p-red" id="pr2"></div></div>
-  <div class="hdr">
-    <div class="ttl">🚓 千葉県警察本部 統合移動端末 MDT-PRO</div>
-    <div class="ctrl-grp">
-      <button type="button" class="sbtn" id="patBtn" onclick="tglPatrol()">🚨 赤色灯・サイレン: OFF</button>
-      <button type="button" class="sbtn" id="sndBtn" onclick="tglSnd()">🔊 無線音: ON</button>
-    </div>
-  </div>
-  <div class="tabs">
-    <button type="button" class="tbtn act" onclick="tab('p1',this)">1. 指令・現場ステータス</button>
-    <button type="button" class="tbtn" onclick="tab('p2',this)">2. 拳銃使用許可・発砲</button>
-    <button type="button" class="tbtn" onclick="tab('p3',this)">3. 車両・Nシステム</button>
-    <button type="button" class="tbtn" onclick="tab('p4',this)">4. 指名手配・AFIS</button>
-    <button type="button" class="tbtn" onclick="tab('p5',this)">5. 現場支援・鑑識手配</button>
-  </div>
-  <div class="cnt">
-    <!-- タブ1: 現場ステータス・指令処理 -->
-    <div id="p1" class="pnl act">
-      <h3>📡 通信指令室 事案受信 ＆ 現場動態ステータス送信</h3>
-      <div class="st-bar">
-        <span>自車動態（君津1号）: <span id="unitStat" class="grn">【警ら中 / PATROL】</span></span>
-        <button type="button" class="btn" onclick="getDisp()">📥 新規指令を受信</button>
-      </div>
-      <div id="dBox" class="box">現在、未処理の指令はありません。「新規指令を受信」で事案を取得してください。</div>
-
-      <div class="box">
-        <strong>【現場動態ボタン（本部指令室へ自動送信）】</strong><br>
-        <button type="button" class="btn wbtn" onclick="setStat('現場急行中 / EN ROUTE','緊急走行にて現場へ急行中')">🚓 現場急行</button>
-        <button type="button" class="btn" onclick="setStat('現場到着 / ON SCENE','現場到着。周辺安全確認および状況聴取を開始')">📍 現着報告</button>
-        <button type="button" class="btn" onclick="setStat('職務質問・事情聴取中','対象者および関係者に対し事情聴取・所持品検査を実施中')">📋 聴取・職質中</button>
-        <button type="button" class="btn dbtn" onclick="setStat('被疑者確保・現行犯逮捕','被疑者を確保。パトカーへ収容し本署へ連行する')">⛓️ 被疑者確保</button>
-        <button type="button" class="btn gbtn" onclick="setStat('警ら中 / PATROL','事案処理完了。通常警ら業務へ復帰する')">✅ 処理完了（復帰）</button>
-      </div>
-
-      <div class="box">
-        <strong>【本部向け 現場状況電文送信】</strong><br>
-        <input type="text" id="msgIn" style="width:72%" placeholder="現場状況を自由入力（例：対象車両発見、現在追尾中）">
-        <button type="button" class="btn" onclick="sendMsg()">📤 電文送信</button><br>
-        <button type="button" class="btn" onclick="quickMsg('対象者逃走中。人相・服装を手配する')">定型: 逃走手配</button>
-        <button type="button" class="btn" onclick="quickMsg('現場周辺の交通規制および検問配置を要請する')">定型: 検問要請</button>
-        <button type="button" class="btn" onclick="quickMsg('被害届受理および現場実況見分を開始する')">定型: 実況見分</button>
-      </div>
-    </div>
-
-    <!-- タブ2: 拳銃使用許可・発砲管理 -->
-    <div id="p2" class="pnl">
-      <h3>🔫 警職法第7条 拳銃使用許可申請 ＆ 弾薬・発砲管理</h3>
-      <div id="wBan" class="wbox">
-        装備状態: <span id="wSt" class="red">【施錠中 / LOCKED】使用許可なし</span> ｜ ハイキャパ5.1 残弾: <span id="ammo" class="ylw">16 / 16発</span>
-      </div>
-      <div class="box">
-        <label>対象者の武装状況:</label><br>
-        <select id="thr" style="width:100%">
-          <option value="none">丸腰・抵抗のみ（武器なし）</option>
-          <option value="blunt">鈍器・鉄パイプ・バール所持</option>
-          <option value="knife">刃物所持（至近距離で襲撃の恐れ）</option>
-          <option value="gun">拳銃・猟銃所持（発砲の危険あり）</option>
-        </select><br>
-        <label>周囲の一般市民・人質の危険:</label><br>
-        <select id="dng" style="width:100%">
-          <option value="low">周囲に一般市民なし</option>
-          <option value="high">一般市民・人質の生命に差し迫った危険あり</option>
-        </select><br>
-        <label>警察官による事前の口頭警告:</label><br>
-        <select id="wrn" style="width:100%">
-          <option value="no">未実施</option>
-          <option value="yes">実施済み（「警察だ！武器を捨てろ！」）</option>
-        </select><br>
-        <button type="button" class="btn dbtn" onclick="reqWpn()">🚨 本部へ拳銃使用許可を申請</button>
-        <button type="button" class="btn wbtn" onclick="fireWpn('warn')">💥 威嚇射撃（上空）</button>
-        <button type="button" class="btn dbtn" onclick="fireWpn('stop')">🎯 制圧射撃（脚部等）</button>
-        <button type="button" class="btn" onclick="lockWpn(false)">🔒 施錠・弾薬補充</button>
-      </div>
-      <div id="wRes" class="box" style="display:none"></div>
-    </div>    <!-- タブ3: 車両照会 & Nシステム -->
-    <div id="p3" class="pnl">
-      <h3>🚘 車両ナンバー照会 ＆ Nシステム（自動読取）連動</h3>
-      <p style="font-size:.82rem;color:#94a3b8">登録番号例: <code>12-34</code> / <code>99-99</code> / <code>77-88</code> / <code>44-10</code> / <code>88-00</code></p>
-      <input type="text" id="pltIn" placeholder="4桁番号 (例: 99-99)">
-      <button type="button" class="btn" onclick="chkPlt()">🔍 陸運・手配DB照会</button>
-      <button type="button" class="btn wbtn" onclick="scanNsys()">📷 Nシステム通過履歴検索</button>
-      <div id="pltRes" class="box">ナンバーを入力して照会またはNシステム検索を実行してください。</div>
-    </div>
-
-    <!-- タブ4: 指名手配 & AFIS -->
-    <div id="p4" class="pnl">
-      <h3>🕵️ 全国重要指名手配 ＆ AFIS指紋・顔認証スキャン</h3>
-      <button type="button" class="btn" onclick="runScn('fp')">🖐️ 採取指紋スキャン照合</button>
-      <button type="button" class="btn" onclick="runScn('face')">👤 防犯カメラ顔認証照合</button>
-      <div class="scn" id="scnW"><div class="bar" id="scnB"></div></div>
-      <div id="fRes" class="box">生体認証スキャナー待機中...</div>
-      <div class="box">
-        <strong>【重要指名手配データベース】</strong><br>
-        ・<span class="red">[手配01] 影山 蓮 (34歳)</span> / 強盗致傷・銃刀法 / 黒パーカー・拳銃所持の恐れ<br>
-        ・<span class="ylw">[手配02] 佐伯 誠 (41歳)</span> / 特殊詐欺主犯 / 銀縁メガネ・黒セダン(99-99)<br>
-        ・<span class="ylw">[手配03] 桐生 健太 (28歳)</span> / 連続車両盗難 / 迷彩ジャケット・バール所持<br>
-        ・<span class="red">[手配04] 氷室 剛志 (45歳)</span> / 殺人未遂・逃走中 / 白色バン(88-00)使用
-      </div>
-    </div>
-
-    <!-- タブ5: 現場支援・鑑識手配 -->
-    <div id="p5" class="pnl">
-      <h3>🚑 現場支援要請（救急・レッカー・鑑識・応援配備）</h3>
-      <div class="box">
-        <label>現場管轄エリア:</label><br>
-        <select id="areaSel" style="width:100%">
-          <option value="君津市大井戸・国道127号線周辺">君津市大井戸・国道127号線周辺</option>
-          <option value="JR君津駅・ロータリー周辺">JR君津駅・ロータリー周辺</option>
-          <option value="JR木更津駅西口・港湾エリア">JR木更津駅西口・港湾エリア</option>
-          <option value="館山自動車道 君津IC〜木更津南JCT">館山自動車道 君津IC〜木更津南JCT</option>
-        </select><br>
-        <label>要請種別・派遣ユニット:</label><br>
-        <select id="unitSel" style="width:100%">
-          <option value="消防本部 救急隊（負傷者救護・病院搬送）">消防本部 救急隊（負傷者救護・病院搬送）</option>
-          <option value="鑑識課 現場鑑識班（指紋採取・写真撮影）">鑑識課 現場鑑識班（指紋採取・写真撮影）</option>
-          <option value="指定レッカー車（事故車両・放置車両の排除）">指定レッカー車（事故車両・放置車両の排除）</option>
-          <option value="自動車警ら隊・交通機動隊（応援増援・検問）">自動車警ら隊・交通機動隊（応援増援・検問）</option>
-          <option value="第二機動隊・銃器対策部隊（凶悪事案制圧）">第二機動隊・銃器対策部隊（凶悪事案制圧）</option>
-        </select><br>
-        <button type="button" class="btn dbtn" onclick="deployUnit()">📡 現場支援・派遣要請を送信</button>
-      </div>
-      <div id="depRes" class="box">現在、要請中の支援部隊はありません。</div>
-    </div>
-  </div>
-
-  <!-- リアルタイム無線ログ -->
-  <div class="log-area" id="logArea">
-    <div>[SYSTEM] 千葉県警 統合移動端末システム起動完了。通信回線正常。</div>
-  </div>
-</div>
-
-<script>
-let snd=true, wAuth=false, ammo=5, patrolOn=false, patTimer=null, sirenTimer=null, ctx=null;
-function initCtx(){if(!ctx)ctx=new(window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume();}
-function tone(f,t,d,dl=0,vol=0.1){
-  if(!snd)return;initCtx();
-  const o=ctx.createOscillator(),g=ctx.createGain();
-  o.type=t;o.frequency.setValueAtTime(f,ctx.currentTime+dl);
-  g.gain.setValueAtTime(vol,ctx.currentTime+dl);
-  g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+dl+d);
-  o.connect(g);g.connect(ctx.destination);
-  o.start(ctx.currentTime+dl);o.stop(ctx.currentTime+dl+d);
-}
-const beep=()=>tone(950,'sine',0.07);
-const radio=()=>{tone(1300,'square',0.09,0);tone(950,'square',0.09,0.11);tone(1600,'sine',0.2,0.23)};
-const alrt=()=>{tone(620,'sawtooth',0.22,0);tone(440,'sawtooth',0.22,0.25)};
-const unlk=()=>{tone(523,'triangle',0.1,0);tone(659,'triangle',0.1,0.11);tone(880,'triangle',0.22,0.22)};
-const gunshot=()=>{tone(140,'sawtooth',0.18,0,0.25);tone(70,'square',0.25,0.03,0.25)};
-
-function addLog(msg){
-  const la=document.getElementById('logArea');
-  const d=document.createElement('div');
-  d.textContent=`[${new Date().toLocaleTimeString()}] ${msg}`;
-  la.prepend(d);
-}
-function tglSnd(){snd=!snd;document.getElementById('sndBtn').textContent=snd?"🔊 無線音: ON":"🔇 無線音: OFF";if(snd)beep();}
-function tglPatrol(){
-  patrolOn=!patrolOn;
-  const btn=document.getElementById('patBtn');
-  if(patrolOn){
-    btn.textContent="🚨 赤色灯・サイレン: ON";btn.classList.add('active');
-    addLog("緊急走行モード開始（赤色灯・電子サイレン作動）");
-    let step=0;
-    patTimer=setInterval(()=>{
-      document.getElementById('pr1').classList.toggle('on',step%2===0);
-      document.getElementById('pr2').classList.toggle('on',step%2===1);
-      step++;
-    },250);
-    sirenTimer=setInterval(()=>{tone(770,'sine',0.45,0,0.08);tone(650,'sine',0.45,0.48,0.08);},1000);
-  }else{
-    btn.textContent="🚨 赤色灯・サイレン: OFF";btn.classList.remove('active');
-    clearInterval(patTimer);clearInterval(sirenTimer);
-    document.getElementById('pr1').classList.remove('on');
-    document.getElementById('pr2').classList.remove('on');
-    addLog("緊急走行モード解除");
+  :root {
+    --bg: #070a07; --panel: #111711; --border: #263326;
+    --green: #4ade80; --amber: #facc15; --red: #ef4444; --blue: #38bdf8; --text: #f8fafc;
   }
-}
-function tab(id,el){
-  beep();
-  document.querySelectorAll('.pnl').forEach(p=>p.classList.remove('act'));
-  document.querySelectorAll('.tbtn').forEach(b=>b.classList.remove('act'));
-  document.getElementById(id).classList.add('act');el.classList.add('act');
-}
-const cases=[
-  {id:"指令101",t:"【交通事故】君津市大井戸・国道127号線 追突事故",d:"乗用車2台の追突事故。1台が車線を塞いでおり渋滞発生中。負傷者1名の模様。現場急行し事故処理および交通整理を行え。"},
-  {id:"指令102",t:"【盗難車両】手配車両（黒セダン・99-99）Nシステム検知",d:"盗難届出済みの黒セダン（99-99）が君津市大井戸交差点を通過。発見次第、応援を要請し安全を確保した上で職務質問を実施せよ。"},
-  {id:"指令103",t:"【凶器携帯】JR木更津駅西口・刃物所持者の徘徊通報",d:"サバイバルナイフ様刃物を所持した男が駅周辺を徘徊中との110番通報。市民の避難誘導および制圧・確保に向かえ。"},
-  {id:"指令104",t:"【不審車両】コンビニ駐車場・長時間アイドリング車両",d:"銀色軽自動車（44-10）が深夜から長時間停車中との通報。車内に男1名乗車中。職務質問および車両照会を実施せよ。"},
-  {id:"指令105",t:"【重要手配】君津IC付近・手配車両（白色バン・88-00）目撃",d:"重要指名手配犯・氷室剛志が使用する白色バン（88-00）が君津IC付近で目撃された。銃器対策部隊と連携し配備につけ。"}
-];
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Courier New', Consolas, "Hiragino Kaku Gothic ProN", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 0.6rem; display: flex; flex-direction: column; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; background: var(--panel); border: 1px solid var(--border); padding: 0.45rem 0.6rem; border-radius: 8px; margin-bottom: 0.5rem; gap: 0.3rem; }
+  .brand-title { font-weight: bold; color: #a3e635; font-size: 0.85rem; }
+  .top-controls { display: flex; gap: 0.3rem; align-items: center; flex-wrap: wrap; }
+  .mini-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; padding: 0.25rem 0.45rem; border-radius: 5px; font-size: 0.72rem; font-weight: bold; cursor: pointer; }
+  .mini-btn.on { background: #15803d; color: #fff; border-color: var(--green); }
+  .mini-btn.rule-btn { background: #b45309; color: #fff; border-color: var(--amber); }
+  .status-badge { font-weight: bold; font-size: 0.75rem; padding: 0.2rem 0.5rem; border-radius: 4px; background: #1e293b; color: var(--blue); }
+  .status-badge.prep { background: #713f12; color: var(--amber); }
+  .status-badge.battle { background: #14532d; color: var(--green); animation: pulse 1.2s infinite; }
+  .status-badge.end { background: #7f1d1d; color: #fecaca; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+  .mode-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3rem; margin-bottom: 0.5rem; }
+  .mode-tab { background: #161e16; color: #94a3b8; border: 1px solid var(--border); padding: 0.45rem 0.1rem; border-radius: 6px; font-size: 0.72rem; font-weight: bold; text-align: center; cursor: pointer; }
+  .mode-tab.active { background: #15803d; color: #fff; border-color: var(--green); }
+  .timer-box { background: var(--panel); border: 2px solid var(--border); border-radius: 10px; padding: 0.55rem 0.4rem; text-align: center; margin-bottom: 0.5rem; }
+  .phase-label { font-size: 0.85rem; color: #94a3b8; min-height: 1.2em; }
+  .timer-display { font-size: 4rem; font-weight: 900; line-height: 1.05; color: var(--green); font-variant-numeric: tabular-nums; }
+  .timer-display.warning { color: var(--red); }
+  .timer-display.prep-color { color: var(--amber); }
+  .preset-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.35rem; margin-bottom: 0.5rem; }
+  .btn-preset { background: #1e293b; color: var(--text); border: 1px solid #334155; padding: 0.45rem 0.1rem; border-radius: 6px; font-weight: bold; font-size: 0.8rem; }
+  .btn-preset.active { background: #0f766e; border-color: var(--green); }
+  .control-row { display: grid; grid-template-columns: 2.2fr 1fr 1fr; gap: 0.45rem; margin-bottom: 0.6rem; }
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 8px; font-weight: bold; }
+  button:active { transform: scale(0.96); }
+  .btn-start { background: #16a34a; color: #fff; font-size: 1.05rem; padding: 0.75rem 0.3rem; }
+  .btn-pause { background: #ca8a04; color: #fff; font-size: 0.9rem; padding: 0.75rem 0.2rem; }
+  .btn-reset { background: #334155; color: #e2e8f0; font-size: 0.9rem; padding: 0.75rem 0.2rem; }
+  .btn-full { width: 100%; padding: 0.9rem; font-size: 1rem; }
+  .btn-sm { width: 100%; padding: 0.55rem; font-size: 0.9rem; }
+  .mode-panel { display: none; background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem; margin-bottom: 0.6rem; flex: 1; }
+  .mode-panel.active { display: block; }
+  .rule-box { background: #0a0f0a; border-left: 3px solid var(--amber); padding: 0.5rem 0.6rem; font-size: 0.78rem; color: #e2e8f0; margin-bottom: 0.7rem; line-height: 1.45; }
+  .team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .team-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .btn-red { background: linear-gradient(180deg, #dc2626, #991b1b); color: #fff; padding: 1rem 0.3rem; font-size: 0.95rem; border: 2px solid #fca5a5; }
+  .btn-yellow { background: linear-gradient(180deg, #eab308, #a16207); color: #000; padding: 1rem 0.3rem; font-size: 0.95rem; border: 2px solid #fef08a; }
+  .btn-blue { background: linear-gradient(180deg, #0284c7, #0369a1); color: #fff; padding: 1rem 0.3rem; font-size: 0.95rem; border: 2px solid #7dd3fc; }
+  .blue-only { display: none; }
+  .three .blue-only { display: block; }
+  .stat-box { background: #0a0f0a; border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem 0.3rem; text-align: center; }
+  .red-border { border-color: #991b1b; } .yellow-border { border-color: #a16207; } .blue-border { border-color: #0369a1; }
+  .stat-label-red { color: #fca5a5; font-size: 0.8rem; font-weight: bold; }
+  .stat-label-yellow { color: #fef08a; font-size: 0.8rem; font-weight: bold; }
+  .stat-label-blue { color: #7dd3fc; font-size: 0.8rem; font-weight: bold; }
+  .stat-num { font-size: 2rem; font-weight: bold; margin: 0.15rem 0; }
+  .dom-status { text-align: center; font-size: 0.9rem; font-weight: bold; color: var(--amber); margin-bottom: 0.5rem; }
+  .bomb-screen { background: #000; border: 2px solid #dc2626; border-radius: 8px; padding: 0.5rem; text-align: center; margin-bottom: 0.5rem; }
+  .bomb-timer-text { color: #fca5a5; font-size: 0.9rem; } .bomb-timer-text span { font-size: 1.4rem; font-weight: bold; }
+  .bomb-target-text { font-size: 0.85rem; color: #94a3b8; margin-top: 0.2rem; } .bomb-target-text span { color: var(--green); font-weight: bold; }
+  .bomb-code { font-size: 1.6rem; letter-spacing: 0.3rem; color: var(--amber); font-weight: bold; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.35rem; max-width: 240px; margin: 0.4rem auto 0; }
+  .key-btn { background: #1e293b; color: #fff; padding: 0.6rem; font-size: 1.1rem; border: 1px solid #475569; }
+  .key-clear { background: #7f1d1d; } .key-ok { background: #15803d; font-size: 0.9rem; }
+  .mission-card { background: #0a0f0a; border: 2px dashed var(--amber); border-radius: 8px; padding: 0.9rem; text-align: center; margin-bottom: 0.6rem; }
+  .mission-title { font-size: 1.2rem; color: var(--amber); font-weight: bold; margin-bottom: 0.3rem; }
+  .mission-sub { font-size: 0.8rem; color: #cbd5e1; }
+  .btn-horn { background: #b91c1c; color: #fff; padding: 0.65rem; font-size: 0.9rem; width: 100%; border: 1px solid #f87171; margin-top: auto; }
+  .modal { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.92); z-index: 999; padding: 1rem; overflow-y: auto; }
+  .modal-content { background: #141a14; border: 2px solid var(--amber); border-radius: 10px; padding: 1.1rem; max-width: 600px; margin: 0 auto; }
+  .modal h2 { color: var(--amber); font-size: 1.15rem; margin-bottom: 0.7rem; border-bottom: 1px solid #334155; padding-bottom: 0.4rem; }
+  .modal h3 { color: var(--green); font-size: 0.95rem; margin: 0.8rem 0 0.3rem; }
+  .modal ul { padding-left: 1.2rem; font-size: 0.85rem; line-height: 1.55; color: #e2e8f0; }
+  .modal li { margin-bottom: 0.35rem; }
+</style>
+</head><body>
+  <div class="top-bar">
+    <span class="brand-title">OIDO OS v3</span>
+    <div class="top-controls">
+      <button class="mini-btn rule-btn" onclick="openRules()">📜 ルール</button>
+      <button id="voiceBtn" class="mini-btn on" onclick="toggleVoice()">🔊 実況ON</button>
+      <button id="teamCountBtn" class="mini-btn" onclick="toggleTeams()">👥 2チーム</button>
+      <span id="statusBadge" class="status-badge">STANDBY</span>
+    </div>
+  </div>
 
-function getDisp(){
-  radio();
-  const c=cases[Math.floor(Math.random()*cases.length)];
-  addLog(`指令受信 [${c.id}]: ${c.t}`);
-  document.getElementById('dBox').innerHTML=`<span class="ylw">[通信指令室 受信 ${new Date().toLocaleTimeString()} / ${c.id}]</span><br><span class="red">${c.t}</span><br>${c.d}`;
-}
+  <div class="mode-tabs">
+    <div class="mode-tab active" onclick="switchMode('flag', this)">🚩<br>フラッグ</div>
+    <div class="mode-tab" onclick="switchMode('respawn', this)">🔄<br>復活戦</div>
+    <div class="mode-tab" onclick="switchMode('bomb', this)">💣<br>爆弾解除</div>
+    <div class="mode-tab" onclick="switchMode('dom', this)">👑<br>陣地占領</div>
+    <div class="mode-tab" onclick="switchMode('roulette', this)">🎲<br>特殊指令</div>
+  </div>
 
-function setStat(st,desc){
-  beep();
-  const el=document.getElementById('unitStat');
-  el.textContent=`【${st}】`;
-  el.className=st.includes('復帰')?'grn':(st.includes('急行')||st.includes('確保')?'red':'ylw');
-  addLog(`動態送信 [${st}]: ${desc}`);
-}
+  <div class="timer-box">
+    <div id="phaseLabel" class="phase-label">MODE: FLAG BATTLE</div>
+    <div id="timerDisplay" class="timer-display">05:00</div>
+  </div>
 
-function sendMsg(){
-  const inp=document.getElementById('msgIn');
-  const txt=inp.value.trim();
-  if(!txt)return;
-  radio();
-  addLog(`現場電文送信: 「${txt}」`);
-  inp.value="";
-}
+  <div class="preset-row">
+    <button class="btn-preset" onclick="setGameTime(3, this)">3分</button>
+    <button class="btn-preset active" onclick="setGameTime(5, this)">5分</button>
+    <button class="btn-preset" onclick="setGameTime(7, this)">7分</button>
+    <button class="btn-preset" onclick="setGameTime(10, this)">10分</button>
+    <button class="btn-preset" onclick="setGameTime(15, this)">15分</button>
+  </div>
 
-function quickMsg(txt){
-  radio();
-  addLog(`現場定型電文送信: 「${txt}」`);
-}
+  <div class="control-row">
+    <button class="btn-start" onclick="startSequence()">▶ 10秒後スタート</button>
+    <button class="btn-pause" onclick="pauseTimer()">⏸ 停止</button>
+    <button class="btn-reset" onclick="resetAll()">↺ リセット</button>
+  </div>
 
-function reqWpn(){
-  const t=document.getElementById('thr').value,d=document.getElementById('dng').value,w=document.getElementById('wrn').value;
-  const r=document.getElementById('wRes');r.style.display="block";
-  if(t==="none"){alrt();r.innerHTML=`<span class="red">【申請却下】</span>対象者は丸腰です。警棒・徒手にて対応せよ。`;addLog("拳銃使用許可申請：却下（丸腰）");return;}
-  if(w==="no"&&t!=="gun"){alrt();r.innerHTML=`<span class="ylw">【保留・差し戻し】</span>原則として事前の口頭警告が必要です。警告実施後に再申請せよ。`;return;}
-  if(t==="gun"||(t==="knife"&&d==="high")||(t==="knife"&&w==="yes")){
-    unlk();wAuth=true;document.getElementById('wBan').classList.add('ok');
-    document.getElementById('wSt').className="grn";
-    document.getElementById('wSt').textContent="【使用許可発令 / AUTHORIZED】警職法第7条に基づき使用を許可する";
-    r.innerHTML=`<span class="grn">【本部長・指令室 承認完了】</span>緊急事態につき拳銃の使用を許可する。一般市民の安全を最優先し、最小限度で使用せよ！`;
-    addLog("【重要】本部長より拳銃使用許可発令");
-  }else{alrt();r.innerHTML=`<span class="ylw">【申請却下】</span>現時点ではさすまた・特殊警棒・応援部隊による制圧を優先せよ。`;}
-}
+  <div id="panel-flag" class="mode-panel active">
+    <div class="rule-box"><strong>【フラッグ戦ルール】</strong><br>・置き場所：庭の真ん中（バリケード裏）<br>・勝利条件：ヒットされずに中央へ進み、自分の色のボタンを押したチームの勝ち！撃たれたら即退場。</div>
+    <div id="flagGrid" class="team-grid">
+      <button class="btn-red" onclick="finishGame('🔴 赤チーム フラッグ奪取！', true, '赤チームがフラッグを奪取！赤チームの勝利です！')">🔴 赤チーム<br>フラッグ奪取</button>
+      <button class="btn-yellow" onclick="finishGame('🟡 黄チーム フラッグ奪取！', true, '黄色チームがフラッグを奪取！黄色チームの勝利です！')">🟡 黄チーム<br>フラッグ奪取</button>
+      <button class="btn-blue blue-only" onclick="finishGame('🔵 青チーム フラッグ奪取！', true, '青チームがフラッグを奪取！青チームの勝利です！')">🔵 青チーム<br>フラッグ奪取</button>
+    </div>
+  </div>
 
-function fireWpn(mode){
-  const r=document.getElementById('wRes');r.style.display="block";
-  if(!wAuth){alrt();r.innerHTML=`<span class="red">【安全装置作動中】</span>使用許可が発令されていません！無許可発砲は厳禁です。`;return;}
-  if(ammo<=0){alrt();r.innerHTML=`<span class="red">【弾切れ】</span>残弾0発です。「施錠・弾薬補充」を実行してください。`;return;}
-  gunshot();ammo--;
-  document.getElementById('ammo').textContent=`${ammo} / 16 発`;
-  const msg=mode==='warn'?"上空へ威嚇射撃を1発実施。対象者が怯み動きが停止！":"対象者の脚部へ制圧射撃を1発実施。無力化に成功！";
-  r.innerHTML=`<span class="ylw">【発砲記録送信完了】</span>${msg}（残弾: ${ammo}発 / 警職法第7条報告書自動作成済み）`;
-  addLog(`拳銃発砲実施（残弾${ammo}発）`);
-}
+  <div id="panel-respawn" class="mode-panel">
+    <div class="rule-box"><strong>【無限復活カウンター戦ルール】</strong><br>・置き場所：倉庫（セーフティ）入り口の復活ポイント<br>・勝利条件：ヒットされたら倉庫に戻り「＋1復活」を押して再出撃！終了時に復活数が<strong>少ないチーム</strong>の勝ち。</div>
+    <div id="respawnGrid" class="team-grid">
+      <div class="stat-box red-border"><div class="stat-label-red">🔴 赤 復活</div><div id="redCount" class="stat-num">0</div><button class="btn-red btn-sm" onclick="addRespawn('red')">＋1 復活</button></div>
+      <div class="stat-box yellow-border"><div class="stat-label-yellow">🟡 黄 復活</div><div id="yellowCount" class="stat-num">0</div><button class="btn-yellow btn-sm" onclick="addRespawn('yellow')">＋1 復活</button></div>
+      <div class="stat-box blue-border blue-only"><div class="stat-label-blue">🔵 青 復活</div><div id="blueCount" class="stat-num">0</div><button class="btn-blue btn-sm" onclick="addRespawn('blue')">＋1 復活</button></div>
+    </div>
+  </div>
 
-function lockWpn(silent){
-  if(!silent)beep();wAuth=false;ammo=5;
-  document.getElementById('ammo').textContent="16 / 16 発";
-  document.getElementById('wBan').classList.remove('ok');
-  document.getElementById('wSt').className="red";document.getElementById('wSt').textContent="【施錠中 / LOCKED】使用許可なし";
-  if(!silent){const r=document.getElementById('wRes');r.style.display="block";r.innerHTML="安全装置を施錠し、弾薬補充・許可返納を完了しました。";addLog("拳銃安全装置施錠・許可返納");}
-}
+  <div id="panel-bomb" class="mode-panel">
+    <div class="rule-box"><strong>【時限爆弾解除（C4）ルール】</strong><br>・置き場所：防衛側の陣地（爆破目標地点）<br>・勝利条件：攻撃側は「爆弾設置」を押し45秒守り切れば勝ち。防衛側は画面の4桁コードを打ち込み「解除」を押せば勝ち！</div>
+    <div id="bombPlantArea"><button class="btn-red btn-full" onclick="plantBomb()">💣 爆弾を設置する（起爆まで45秒）</button></div>
+    <div id="bombDefuseArea" style="display:none;">
+      <div class="bomb-screen">
+        <div class="bomb-timer-text">⚠️ 起爆まで: <span id="bombSec">45</span>秒</div>
+        <div class="bomb-target-text">解除コード: <span id="targetCode">7391</span></div>
+        <div id="inputCode" class="bomb-code">----</div>
+      </div>
+      <div class="keypad">
+        <button class="key-btn" onclick="pressKey('1')">1</button><button class="key-btn" onclick="pressKey('2')">2</button><button class="key-btn" onclick="pressKey('3')">3</button>
+        <button class="key-btn" onclick="pressKey('4')">4</button><button class="key-btn" onclick="pressKey('5')">5</button><button class="key-btn" onclick="pressKey('6')">6</button>
+        <button class="key-btn" onclick="pressKey('7')">7</button><button class="key-btn" onclick="pressKey('8')">8</button><button class="key-btn" onclick="pressKey('9')">9</button>
+        <button class="key-btn key-clear" onclick="clearKey()">C</button><button class="key-btn" onclick="pressKey('0')">0</button><button class="key-btn key-ok" onclick="checkDefuse()">解除</button>
+      </div>
+    </div>
+  </div>
 
-const pdb={
-  "12-34":{p:"袖ヶ浦 330 さ",o:"君津 太郎",c:"白 トヨタ プリウス",s:"異常なし（車検有効・手配なし）",n:"15:10 国道127号 君津市外箕輪付近 通過",d:false},
-  "99-99":{p:"千葉 300 あ",o:"不明（盗難被害届出済）",c:"黒 トヨタ クラウン",s:"【手配車両】盗難車・連続窃盗事件に関与！直ちに職務質問せよ",n:"16:05 君津市大井戸交差点 Nシステム検知！",d:true},
-  "77-88":{p:"袖ヶ浦 500 た",o:"影山 蓮（重要指名手配中）",c:"黒 ワンボックス",s:"【最重点警戒】凶器所持の恐れあり！単独接触厳禁",n:"15:48 木更津市潮見付近 Nシステム検知！",d:true},
-  "44-10":{p:"袖ヶ浦 580 に",o:"木更津 花子",c:"銀 ダイハツ ムーブ",s:"【要注意】所有者免許取消済み・無免許運転の疑い",n:"14:20 君津駅南口付近 通過",d:true},
-  "88-00":{p:"横浜 400 ま",o:"氷室 剛志（殺人未遂手配）",c:"白 トヨタ ハイエース",s:"【緊急配備対象】逃走車両！発見次第直ちに110番指令室へ報告",n:"16:12 館山道 君津IC出口 Nシステム検知！",d:true}
-};
+  <div id="panel-dom" class="mode-panel">
+    <div class="rule-box"><strong>【陣地占領（ドミネーション）ルール】</strong><br>・置き場所：庭の中央拠点（ヒットされたら倉庫で10秒待機して復活OK）<br>・勝利条件：自チームのボタンを押すと占領秒数が増加！終了時に<strong>合計占領秒数が多いチーム</strong>の勝ち。</div>
+    <div id="domOwner" class="dom-status">現在の拠点支配：中立（なし）</div>
+    <div id="domGrid" class="team-grid">
+      <div class="stat-box red-border"><div class="stat-label-red">🔴 赤 占領</div><div id="redDomSec" class="stat-num">0秒</div><button class="btn-red btn-sm" onclick="capturePoint('red')">🔴 赤が占領</button></div>
+      <div class="stat-box yellow-border"><div class="stat-label-yellow">🟡 黄 占領</div><div id="yellowDomSec" class="stat-num">0秒</div><button class="btn-yellow btn-sm" onclick="capturePoint('yellow')">🟡 黄が占領</button></div>
+      <div class="stat-box blue-border blue-only"><div class="stat-label-blue">🔵 青 占領</div><div id="blueDomSec" class="stat-num">0秒</div><button class="btn-blue btn-sm" onclick="capturePoint('blue')">🔵 青が占領</button></div>
+    </div>
+  </div>
 
-function chkPlt(){
-  beep();const v=document.getElementById('pltIn').value.trim(),r=document.getElementById('pltRes');
-  addLog(`車両ナンバー照会実行: [${v||'未入力'}]`);
-  if(pdb[v]){const x=pdb[v];if(x.d)alrt();r.innerHTML=`ナンバー: <b>${x.p} ${v}</b><br>登録所有者: ${x.o}<br>車種・塗色: ${x.c}<br>照会結果: <span class="${x.d?'red':'grn'}">${x.s}</span>`;}
-  else{r.innerHTML=`照会番号: <b>${v||'未入力'}</b><br>該当する手配・異常データはありません。`;}
-}
+  <div id="panel-roulette" class="mode-panel">
+    <div class="rule-box"><strong>【特殊指令ミッション】</strong><br>普通の撃ち合いに慣れたら、下のボタンで特殊ルールを抽選して遊ぼう！</div>
+    <div class="mission-card"><div id="missionTitle" class="mission-title">ボタンを押して指令を抽選！</div><div id="missionSub" class="mission-sub">どんな作戦が出るかはお楽しみ</div></div>
+    <button class="btn-start btn-full" onclick="spinRoulette()">🎲 次の特殊ミッションを抽選する</button>
+  </div>
 
-function scanNsys(){
-  radio();const v=document.getElementById('pltIn').value.trim(),r=document.getElementById('pltRes');
-  addLog(`Nシステム通過履歴検索: [${v||'全車両'}]`);
-  if(pdb[v]){const x=pdb[v];r.innerHTML=`<span class="blu">【Nシステム通過記録ヒット】</span><br>対象車両: <b>${x.p} ${v}</b>（${x.c}）<br>最新検知: <span class="ylw">${x.n}</span>`;}
-  else{r.innerHTML=`<span class="blu">【Nシステム最新検知一覧】</span><br>・16:12 館山道 君津IC出口 → <span class="red">88-00（緊急配備車両）</span><br>・16:05 君津市大井戸交差点 → <span class="red">99-99（盗難手配車両）</span>`;}
-}
+  <button class="btn-horn" onclick="emergencyStop()">🚨 緊急ストップ（ストップホーン）</button>
 
-function runScn(type){
-  radio();const w=document.getElementById('scnW'),b=document.getElementById('scnB'),r=document.getElementById('fRes');
-  w.style.display="block";b.style.width="0%";
-  r.innerHTML=type==='fp'?"警察庁指紋自動識別システム（AFIS）と高速照合中...":"防犯カメラ映像から顔特徴点を抽出・照合中...";
-  setTimeout(()=>{b.style.width="100%"},50);
-  setTimeout(()=>{
-    alrt();
-    if(type==='fp'){
-      r.innerHTML=`<span class="red">【AFIS指紋照合一致：99.9%】</span>被疑者：<b>影山 蓮（手配01）</b>の指紋と一致！直ちに緊急配備を発令してください。`;
-      addLog("AFIS指紋照合一致: 影山 蓮");
-    }else{
-      r.innerHTML=`<span class="red">【顔認証一致：98.4%】</span>JR木更津駅西口防犯カメラにて <b>氷室 剛志（手配04）</b> を検知！`;
-      addLog("顔認証カメラ一致: 氷室 剛志");
-    }
-  },1500);
-}
+  <div id="ruleModal" class="modal">
+    <div class="modal-content">
+      <h2>📜 大井戸フィールド 公式ルール＆安全規定</h2>
+      <button class="btn-start btn-full" style="margin-bottom:0.8rem;" onclick="readBriefing()">🔊 音声で安全ルールを読み上げる</button>
+      <h3>⚠️ 絶対に守る6つの安全ルール</h3>
+      <ul>
+        <li><strong>ゴーグル絶対着用：</strong>庭フィールド内では曇っても絶対に外さない。外すのは倉庫に入ってから！</li>
+        <li><strong>倉庫（セーフティ）は発砲厳禁：</strong>倉庫に入る前に必ずマガジンを抜き、安全装置をかけること。</li>
+        <li><strong>敷地外への発砲禁止：</strong>道路・隣の畑や山へ向けて絶対に撃たない。近所の人が見えたら即ストップ！</li>
+        <li><strong>使用エアガン：</strong>10歳以上用エアガン（10禁）のみ使用可能。</li>
+        <li><strong>ヒット判定は自己申告：</strong>体・服・銃に弾が当たったら大きな声で「ヒット！」と叫び、両手を上げて倉庫へ戻る。</li>
+        <li><strong>ゾンビ行為・暴言禁止：</strong>当たったのに隠れたり、相手を責めたりしないこと！</li>
+      </ul>
+      <h3>🤝 撃ち合いのマナー（ローカルルール）</h3>
+      <ul>
+        <li><strong>オーバーキル禁止：</strong>「ヒット！」と宣言した人にはそれ以上撃たない。</li>
+        <li><strong>フリーズコール：</strong>近距離（2m以内）で相手の背後を取ったら、撃たずに「フリーズ！」と声をかけて降参させよう。</li>
+        <li><strong>跳弾（ちょうだん）判定：</strong>壁や地面に跳ね返った弾はノーカウント（直接当たった弾のみヒット）。</li>
+      </ul>
+      <button class="btn-reset btn-full" style="margin-top:1rem;" onclick="closeRules()">✖ 閉じる（バトル画面へ戻る）</button>
+    </div>
+  </div>
+<script>
+  let currentMode = 'flag', selectedMinutes = 5, remainingSeconds = 300, prepSeconds = 10, state = 'idle';
+  let timerInterval = null, voiceEnabled = true, isThreeTeams = false;
+  let counts = { red: 0, yellow: 0, blue: 0 }, domTimes = { red: 0, yellow: 0, blue: 0 }, domHolder = null;
+  let bombActive = false, bombSeconds = 45, targetPin = '7391', currentPin = '';
 
-function deployUnit(){
-  radio();
-  const area=document.getElementById('areaSel').value;
-  const unit=document.getElementById('unitSel').value;
-  document.getElementById('depRes').innerHTML=`<span class="grn">【現場支援・派遣手配完了】</span><br>対象エリア: <b>${area}</b><br>手配部隊: <b>${unit}</b><br>状況: 各機関へ出動要請送信完了・到着見込み約5〜8分。`;
-  addLog(`現場支援要請: ${area} / ${unit}`);
-}
+  const missions = [
+    { title: '🔫 セミオート（単発）限定戦', sub: '連射禁止！1発ずつ狙いを定めて撃つ精密射撃バトル' },
+    { title: '🐢 ダッシュ禁止（スニーキング）戦', sub: '走ったら即ヒット扱い！足音を消して忍び寄れ' },
+    { title: '🎯 1マガジン（弾数制限）戦', sub: '予備マガジン・弾の補給なし！手持ちの弾だけで生き残れ' },
+    { title: '👑 大将戦（VIP護衛）', sub: '各チーム1人「大将」を決め、大将が撃たれたら即チーム敗北！' },
+    { title: '🤫 サイレント戦（声出し禁止）', sub: '味方への合図はハンドサインのみ！ヒットの時だけ声出しOK' },
+    { title: '⚡ 3分スピード決戦', sub: '迷っている暇はない！開始直後から全力で攻め込む短期決戦' }
+  ];
+
+  async function keepAwake() { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} }
+  function speak(text) {
+    if (!voiceEnabled || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'ja-JP'; u.rate = 1.15;
+    window.speechSynthesis.speak(u);
+  }
+  function openRules() { document.getElementById('ruleModal').style.display = 'block'; }
+  function closeRules() { window.speechSynthesis.cancel(); document.getElementById('ruleModal').style.display = 'none'; }
+  function readBriefing() {
+    speak('ゲーム前の安全確認です。フィールド内ではゴーグルを絶対に外さないこと。倉庫に入る前は必ずマガジンを抜いて安全装置をかけること。敷地の外や道路側には絶対に撃たないこと。弾が当たったら大きな声でヒットと宣言してください。それでは、安全第一で楽しみましょう！');
+  }
+  function toggleVoice() {
+    voiceEnabled = !voiceEnabled;
+    const btn = document.getElementById('voiceBtn');
+    btn.textContent = voiceEnabled ? '🔊 実況ON' : '🔇 実況OFF';
+    btn.classList.toggle('on', voiceEnabled);
+    if (voiceEnabled) speak('音声実況をオンにしました');
+  }
+  function toggleTeams() {
+    if (state === 'battle' || state === 'prep') return;
+    isThreeTeams = !isThreeTeams;
+    const btn = document.getElementById('teamCountBtn');
+    btn.textContent = isThreeTeams ? '👥 3チーム' : '👥 2チーム';
+    btn.classList.toggle('on', isThreeTeams);
+    ['flagGrid', 'respawnGrid', 'domGrid'].forEach(id => document.getElementById(id).classList.toggle('three', isThreeTeams));
+    resetAll();
+  }
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTone(freq, duration, type = 'sawtooth', vol = 0.6) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + duration);
+    osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + duration);
+  }
+  function playStartHorn() { playTone(520, 1.0, 'sawtooth', 0.8); setTimeout(() => playTone(660, 1.0, 'sawtooth', 0.8), 100); setTimeout(() => speak('ゲームスタート！'), 400); }
+  function playEndBuzzer() { playTone(220, 0.45, 'sawtooth', 0.9); setTimeout(() => playTone(220, 0.45, 'sawtooth', 0.9), 550); setTimeout(() => playTone(180, 1.0, 'sawtooth', 0.9), 1100); }
+  function playWinSiren() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.3, 'square', 0.7), i * 140)); }
+
+  function switchMode(mode, tabEl) {
+    if (state === 'battle' || state === 'prep') return;
+    currentMode = mode;
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active')); tabEl.classList.add('active');
+    document.querySelectorAll('.mode-panel').forEach(p => p.classList.remove('active')); document.getElementById(`panel-${mode}`).classList.add('active');
+    resetAll();
+  }
+  function formatTime(sec) { return `${Math.floor(sec / 60).toString().padStart(2, '0')}:${(sec % 60).toString().padStart(2, '0')}`; }
+  function updateDisplay() {
+    const display = document.getElementById('timerDisplay'), badge = document.getElementById('statusBadge'), phase = document.getElementById('phaseLabel');
+    display.classList.remove('warning', 'prep-color'); badge.classList.remove('prep', 'battle', 'end');
+    if (state === 'prep') { display.textContent = `00:${prepSeconds.toString().padStart(2, '0')}`; display.classList.add('prep-color'); badge.textContent = 'PREP'; badge.classList.add('prep'); phase.textContent = '陣地へ移動！まもなく開始'; }
+    else if (state === 'battle') { display.textContent = formatTime(remainingSeconds); if (remainingSeconds <= 30) display.classList.add('warning'); badge.textContent = 'BATTLE'; badge.classList.add('battle'); phase.textContent = `MODE: ${currentMode.toUpperCase()}`; }
+    else if (state === 'paused') { display.textContent = formatTime(remainingSeconds); badge.textContent = 'PAUSED'; }
+    else if (state === 'ended') { display.textContent = formatTime(remainingSeconds); display.classList.add('warning'); badge.textContent = 'ENDED'; badge.classList.add('end'); }
+    else { display.textContent = formatTime(remainingSeconds); badge.textContent = 'STANDBY'; phase.textContent = `MODE: ${currentMode.toUpperCase()}`; }
+  }
+  function setGameTime(mins, btn) {
+    if (state === 'battle' || state === 'prep') return;
+    selectedMinutes = mins; remainingSeconds = mins * 60; state = 'idle';
+    document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active')); btn.classList.add('active'); updateDisplay();
+  }
+  function startSequence() {
+    keepAwake(); if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (state === 'battle' || state === 'prep') return;
+    if (state === 'paused') { state = 'battle'; speak('ゲーム再開！'); runLoop(); return; }
+    if (remainingSeconds <= 0) remainingSeconds = selectedMinutes * 60;
+    prepSeconds = 10; state = 'prep'; playTone(880, 0.2, 'sine', 0.6); speak('10秒後にゲームを開始します。陣地へ移動してください'); updateDisplay(); runLoop();
+  }
+  function runLoop() {
+    clearInterval(timerInterval);
+    timerInterval = setInterval(() => {
+      if (state === 'prep') {
+        prepSeconds--;
+        if (prepSeconds > 0 && prepSeconds <= 5) playTone(880, 0.15, 'sine', 0.7);
+        else if (prepSeconds <= 0) { state = 'battle'; playStartHorn(); }
+        updateDisplay();
+      } else if (state === 'battle') {
+        remainingSeconds--;
+        if (currentMode === 'bomb' && bombActive) {
+          bombSeconds--; document.getElementById('bombSec').textContent = bombSeconds; playTone(1200, 0.08, 'square', 0.5);
+          if (bombSeconds === 10) speak('起爆まであと10秒！');
+          if (bombSeconds <= 0) { finishGame('💥 爆弾起爆！攻撃チームの勝利！', false, '爆弾が起爆しました！攻撃チームの勝利です！'); return; }
+        }
+        if (currentMode === 'dom' && domHolder) { domTimes[domHolder]++; document.getElementById(`${domHolder}DomSec`).textContent = `${domTimes[domHolder]}秒`; }
+        if (remainingSeconds === 60) { playTone(660, 0.3, 'triangle', 0.7); speak('残り1分です！'); }
+        else if (remainingSeconds <= 5 && remainingSeconds > 0) playTone(1000, 0.12, 'sine', 0.6);
+        else if (remainingSeconds <= 0) { remainingSeconds = 0; judgeTimeUp(); }
+        updateDisplay();
+      }
+    }, 1000);
+  }
+  function judgeTimeUp() {
+    const activeTeams = isThreeTeams ? ['red', 'yellow', 'blue'] : ['red', 'yellow'], names = { red: '赤チーム', yellow: '黄色チーム', blue: '青チーム' };
+    if (currentMode === 'respawn') {
+      const minVal = Math.min(...activeTeams.map(t => counts[t])), winners = activeTeams.filter(t => counts[t] === minVal);
+      if (winners.length === 1) finishGame(`🏆 ${names[winners[0]]}勝利！（復活 ${minVal}回）`, true, `タイムアップ！復活数が最も少ない、${names[winners[0]]}の勝利です！`);
+      else finishGame('🤝 同点引き分け！', false, 'タイムアップ！同点引き分けです！');
+    } else if (currentMode === 'dom') {
+      const maxVal = Math.max(...activeTeams.map(t => domTimes[t])), winners = activeTeams.filter(t => domTimes[t] === maxVal);
+      if (winners.length === 1 && maxVal > 0) finishGame(`🏆 ${names[winners[0]]}占領勝利！（${maxVal}秒）`, true, `タイムアップ！占領時間が最も長い、${names[winners[0]]}の勝利です！`);
+      else finishGame('🤝 占領時間引き分け！', false, 'タイムアップ！引き分けです！');
+    } else if (currentMode === 'bomb') finishGame('🛡️ 時間切れ！防衛チームの勝利！', true, 'タイムアップ！防衛チームの勝利です！');
+    else finishGame('⏰ TIME UP!（時間切れ引き分け）', false, 'タイムアップ！ゲーム終了！');
+  }
+  function finishGame(msg, isWinSound, voiceMsg) {
+    clearInterval(timerInterval); state = 'ended'; document.getElementById('phaseLabel').textContent = msg;
+    if (isWinSound) playWinSiren(); else playEndBuzzer();
+    if (voiceMsg) setTimeout(() => speak(voiceMsg), 500);
+    updateDisplay();
+  }
+  function pauseTimer() { if (state === 'battle' || state === 'prep') { clearInterval(timerInterval); state = 'paused'; speak('一時停止しました'); updateDisplay(); } }
+  function resetAll() {
+    clearInterval(timerInterval); state = 'idle'; remainingSeconds = selectedMinutes * 60;
+    counts = { red: 0, yellow: 0, blue: 0 }; domTimes = { red: 0, yellow: 0, blue: 0 }; domHolder = null;
+    ['red', 'yellow', 'blue'].forEach(t => { document.getElementById(`${t}Count`).textContent = '0'; document.getElementById(`${t}DomSec`).textContent = '0秒'; });
+    document.getElementById('domOwner').textContent = '現在の拠点支配：中立（なし）';
+    bombActive = false; bombSeconds = 45; currentPin = '';
+    document.getElementById('bombPlantArea').style.display = 'block'; document.getElementById('bombDefuseArea').style.display = 'none';
+    updateDisplay();
+  }
+  function addRespawn(team) { playTone(750, 0.1, 'sine', 0.5); if (navigator.vibrate) navigator.vibrate(50); counts[team]++; document.getElementById(`${team}Count`).textContent = counts[team]; }
+  function plantBomb() {
+    if (state !== 'battle') return alert('先に「▶ 10秒後スタート」で試合を開始してください！');
+    bombActive = true; bombSeconds = 45; targetPin = Math.floor(1000 + Math.random() * 9000).toString(); currentPin = '';
+    document.getElementById('targetCode').textContent = targetPin; document.getElementById('inputCode').textContent = '----'; document.getElementById('bombSec').textContent = '45';
+    document.getElementById('bombPlantArea').style.display = 'none'; document.getElementById('bombDefuseArea').style.display = 'block';
+    playTone(400, 0.5, 'sawtooth', 0.8); speak('爆弾が設置されました！45秒以内に解除してください！');
+  }
+  function pressKey(num) { if (currentPin.length >= 4) return; playTone(950, 0.06, 'sine', 0.4); currentPin += num; document.getElementById('inputCode').textContent = currentPin.padEnd(4, '-'); }
+  function clearKey() { playTone(300, 0.1, 'sine', 0.4); currentPin = ''; document.getElementById('inputCode').textContent = '----'; }
+  function checkDefuse() {
+    if (currentPin === targetPin) { bombActive = false; finishGame('🛡️ 爆弾解除成功！防衛チームの勝利！', true, '爆弾の解除に成功！防衛チームの勝利です！'); }
+    else { playTone(150, 0.4, 'sawtooth', 0.8); speak('コードが違います'); clearKey(); }
+  }
+  function capturePoint(team) {
+    if (state !== 'battle') return alert('先に「▶ 10秒後スタート」で試合を開始してください！');
+    if (domHolder === team) return; domHolder = team;
+    const labels = { red: '🔴 赤チーム', yellow: '🟡 黄チーム', blue: '🔵 青チーム' }, voiceNames = { red: '赤チーム', yellow: '黄色チーム', blue: '青チーム' };
+    playTone(team === 'red' ? 520 : team === 'yellow' ? 660 : 780, 0.3, 'square', 0.6);
+    document.getElementById('domOwner').textContent = `現在の拠点支配：${labels[team]} 占領中！`; speak(`${voiceNames[team]}が拠点を占領しました！`);
+  }
+  function spinRoulette() {
+    playTone(800, 0.1, 'sine', 0.5); const pick = missions[Math.floor(Math.random() * missions.length)];
+    document.getElementById('missionTitle').textContent = pick.title; document.getElementById('missionSub').textContent = pick.sub;
+    speak(`次の指令は、${pick.title}、です`);
+  }
+  function emergencyStop() {
+    clearInterval(timerInterval); state = 'paused'; document.getElementById('phaseLabel').textContent = '⚠️ EMERGENCY STOP!';
+    playEndBuzzer(); setTimeout(() => speak('緊急ストップ！全員その場で銃を下ろしてください！'), 400); updateDisplay();
+  }
 </script>
 </body>
 </html>
-
-
-
 
