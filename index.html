@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>チャット</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<style>
+:root{--bg:#8fb4d9;--panel:#fff;--text:#1d2530;--sub:#6b7686;--me:#7ddc6c;--other:#fff;--line:#e5e9ef;--acc:#06c755;--danger:#e5484d}
+@media (prefers-color-scheme:dark){:root{--bg:#1c2733;--panel:#141b24;--text:#e8edf3;--sub:#8b97a6;--me:#2f8f3e;--other:#26313e;--line:#26313e}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:var(--panel);color:var(--text);display:flex;flex-direction:column;max-width:560px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+header{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700}
+header .sp{flex:1}
+header button{border:0;background:none;color:var(--text);font-size:18px;cursor:pointer}
+main{flex:1;overflow-y:auto;min-height:0}
+.room{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer;align-items:center}
+.av{width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;flex:none}
+.chat{background:var(--bg);padding:12px;display:flex;flex-direction:column;gap:10px;min-height:100%}
+.msg{display:flex;gap:8px;max-width:88%}.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg .av{width:32px;height:32px;font-size:13px}
+.b{padding:8px 12px;border-radius:16px;background:var(--other);word-break:break-word;white-space:pre-wrap;font-size:15px}
+.me .b{background:var(--me);color:#0b1a0b}
+@media (prefers-color-scheme:dark){.me .b{color:#fff}}
+.n{font-size:11px;color:var(--sub);margin:0 4px 2px}
+.b img,.b video{max-width:230px;width:100%;border-radius:10px;display:block;margin-bottom:4px}
+.tm{font-size:10px;color:var(--sub);align-self:flex-end}
+form.in{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:center}
+input,button,textarea{font-family:inherit}
+.in input[type=text]{flex:1;padding:10px 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:16px}
+.ib{border:0;background:var(--line);color:var(--text);width:38px;height:38px;border-radius:50%;font-size:18px;cursor:pointer}
+.send{background:var(--acc);color:#fff}
+nav{display:flex;border-top:1px solid var(--line)}
+nav button{flex:1;padding:12px;border:0;background:none;color:var(--sub);font-size:14px;font-weight:600}
+nav button.on{color:var(--acc)}
+.pad{padding:16px}.pad label{display:block;font-size:13px;color:var(--sub);margin:12px 0 4px}
+.pad input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);font-size:16px}
+.btn{margin-top:14px;padding:12px;width:100%;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.btn.g{background:var(--line);color:var(--text)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.st{border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center}.st b{display:block;font-size:22px}.st span{font-size:11px;color:var(--sub)}
+.adm h3{margin:16px 0 8px;font-size:15px}
+.row{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.row .x{flex:1;min-width:0;word-break:break-word}.row small{color:var(--sub);display:block}
+.sm{border:1px solid var(--sub);color:var(--text);background:none;border-radius:8px;padding:4px 10px;cursor:pointer}
+.sm.d{border-color:var(--danger);color:var(--danger)}
+.err{color:var(--danger);font-size:13px;padding:8px 14px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <button id="back" class="hide">‹</button>
+  <span id="ttl">チャット</span><span class="sp"></span>
+  <button id="add" class="hide" title="ルーム作成">＋</button>
+  <button id="out" class="hide" title="ログアウト">⏻</button>
+</header>
+<div id="err" class="err hide"></div>
+<main id="main"></main>
+<form class="in hide" id="form">
+  <input type="file" id="file" accept="image/*,video/*" class="hide">
+  <button type="button" class="ib" id="clip">📎</button>
+  <input type="text" id="txt" placeholder="メッセージを入力" autocomplete="off">
+  <button class="ib send" type="submit">➤</button>
+</form>
+<nav id="nav" class="hide"><button id="tTalk" class="on">トーク</button><button id="tAdm">管理画面</button></nav>
+
+<script>
+/* ===== ここだけ書き換えてください(Supabaseの画面からコピー) ===== */
+const SUPABASE_URL="ここにProject URLを貼る";
+const SUPABASE_KEY="ここにanon public keyを貼る";
+const DOMAIN="chat-members.net"; // 登録エラーが出たら別のドメインに変える
+/* ================================================================ */
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const LS=window.localStorage,MAX_MB=25,IDLE=5*60000;
+let sb=null,S={me:null,users:{},admin:false},rooms=[],cur=null,msgs=[],tab="talk",timer=null,chan=null,urlCache={};
+const mail=u=>u+"@"+DOMAIN;
+const dn=id=>(S.users[id]||{}).display_name||"?";
+const fmt=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+String(d.getMinutes()).padStart(2,"0")};
+function showErr(m){const e=$("err");e.textContent=m||"";e.classList.toggle("hide",!m)}
+function chrome(o){["back","add","out","form","nav"].forEach(i=>$(i).classList.toggle("hide",!(o||[]).includes(i)))}
+async function fetchAll(table,order){
+  let all=[],i=0,got;
+  do{const {data,error}=await sb.from(table).select("*").order(order).range(i*1000,i*1000+999);if(error)throw error;got=data;all=all.concat(got);i++}while(got.length===1000);
+  return all;
+}
+
+/* ---- 起動・ログイン・新規登録 ---- */
+async function boot(){
+  if(SUPABASE_URL.startsWith("ここ")){$("main").innerHTML=`<div class="pad">index.html の先頭に、SupabaseのURLとキーを入れてください。</div>`;return}
+  sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session)return authView("login");
+  afterLogin(session.user);
+}
+function authView(mode){
+  chrome([]);$("ttl").textContent=mode==="login"?"ログイン":"新規登録";
+  if(mode==="login"){
+    $("main").innerHTML=`<div class="pad"><label>ログインID(英数字)</label><input id="u" autocapitalize="none" autocomplete="username">
+     <label>パスワード</label><input id="p" type="password" autocomplete="current-password">
+     <button class="btn" id="lg">ログイン</button><button class="btn g" id="nw">はじめての方(新規登録)</button></div>`;
+    $("nw").onclick=()=>authView("signup");
+    $("lg").onclick=async()=>{
+      showErr("");
+      const {data,error}=await sb.auth.signInWithPassword({email:mail($("u").value.trim().toLowerCase()),password:$("p").value});
+      if(error)return showErr("ログインできません。IDとパスワードを確認してください");
+      afterLogin(data.user);
+    };
+    return;
+  }
+  const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",r=new Uint8Array(5);crypto.getRandomValues(r);
+  const code=Array.from(r,x=>A[x%A.length]).join("");
+  $("main").innerHTML=`<div class="pad"><label>ログインID(英小文字・数字・_ の3〜20字)</label><input id="u" autocapitalize="none">
+   <label>表示名(みんなに見える名前)</label><input id="n">
+   <label>パスワード(8文字以上)</label><input id="p" type="password" autocomplete="new-password">
+   <label>管理者への本人確認メモ(例: 〇〇の友達)</label><input id="m">
+   <label>下の文字を、そのまま入力してください</label>
+   <canvas id="cv" width="220" height="64" style="border-radius:8px;background:#fff;display:block;margin-bottom:8px"></canvas>
+   <input id="c" autocomplete="off" autocapitalize="characters">
+   <button class="btn" id="go">登録を申請する</button><button class="btn g" id="bk">ログイン画面に戻る</button></div>`;
+  const cv=$("cv").getContext("2d");
+  for(let i=0;i<7;i++){cv.strokeStyle=`hsl(${Math.random()*360},60%,60%)`;cv.beginPath();cv.moveTo(Math.random()*220,Math.random()*64);cv.lineTo(Math.random()*220,Math.random()*64);cv.stroke()}
+  [...code].forEach((ch,i)=>{cv.save();cv.translate(22+i*38,38);cv.rotate((Math.random()-.5)*.6);cv.font="bold 32px sans-serif";cv.fillStyle=`hsl(${Math.random()*360},70%,35%)`;cv.fillText(ch,-10,0);cv.restore()});
+  $("bk").onclick=()=>authView("login");
+  $("go").onclick=async()=>{
+    const u=$("u").value.trim().toLowerCase(),n=$("n").value.trim(),p=$("p").value,m=$("m").value.trim();
+    showErr("");
+    if(!/^[a-z0-9_]{3,20}$/.test(u))return showErr("IDは英小文字・数字・_ の3〜20字です");
+    if(!n||!m)return showErr("表示名とメモを入力してください");
+    if(p.length<8)return showErr("パスワードは8文字以上です");
+    if($("c").value.trim().toUpperCase()!==code){showErr("画面の文字が違います");return authView("signup")}
+    const {data,error}=await sb.auth.signUp({email:mail(u),password:p});
+    if(error)return showErr(/registered|exists/i.test(error.message)?"そのIDはすでに使われています":"登録失敗: "+error.message);
+    if(!data.session)return showErr("Supabaseの Confirm email をオフにしてください");
+    const r2=await sb.from("profiles").insert({id:data.user.id,username:u,display_name:n,memo:m});
+    if(r2.error)return showErr("登録失敗: "+r2.error.message);
+    afterLogin(data.user);
+  };
+}
+async function afterLogin(user){
+  showErr("");
+  const {data}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
+  if(!data){showErr("登録情報が見つかりません。管理者に連絡してください");await sb.auth.signOut();return authView("login")}
+  S.me=data;S.admin=data.role==="admin"&&data.approved;
+  if(!data.approved){
+    chrome(["out"]);$("ttl").textContent="承認待ち";
+    $("main").innerHTML=`<div class="pad"><p>${esc(data.display_name)} さんの申請は、管理者の承認待ちです。</p><button class="btn g" id="rc">承認されたか確認</button></div>`;
+    $("rc").onclick=()=>afterLogin(user);return;
+  }
+  await loadUsers();await loadRooms();tab="talk";draw();
+}
+async function loadUsers(){const {data}=await sb.from("profiles").select("id,username,display_name,role,approved");S.users=Object.fromEntries((data||[]).map(u=>[u.id,u]))}
+async function loadRooms(){const {data,error}=await sb.from("rooms").select("*").order("created_at");if(error)showErr(error.message);rooms=data||[]}
+async function logout(){
+  clearInterval(timer);if(chan)sb.removeChannel(chan);chan=null;
+  await sb.auth.signOut();S.me=null;S.admin=false;cur=null;S.unlockedAt=0;authView("login");
+}
+
+/* ---- 描画 ---- */
+async function loadMedia(path,el){
+  try{
+    if(!urlCache[path]){const {data,error}=await sb.storage.from("media").createSignedUrl(path,3600);if(error)throw error;urlCache[path]=data.signedUrl}
+    el.src=urlCache[path];
+  }catch(e){el.alt="読み込み失敗"}
+}
+function draw(){
+  chrome(["out","add"].concat(cur?["back"]:[],S.admin?["nav"]:[],cur&&tab==="talk"?["form"]:[]));
+  const main=$("main");
+  if(!cur){
+    $("ttl").textContent="トーク";
+    main.innerHTML=rooms.map(r=>`<div class="room" data-id="${r.id}"><div class="av">${esc(r.name[0]||"?")}</div><b>${esc(r.name)}</b></div>`).join("")||`<div class="pad">ルームがありません。右上の＋で作成できます。</div>`;
+    main.querySelectorAll(".room").forEach(e=>e.onclick=()=>openRoom(+e.dataset.id));return;
+  }
+  $("ttl").textContent=cur.name;
+  const near=main.scrollHeight-main.scrollTop-main.clientHeight<80;
+  main.innerHTML=`<div class="chat">`+msgs.map(m=>{
+    const mine=m.user_id===S.me.id;
+    const media=m.media_path?(m.media_kind==="vid"?`<video controls playsinline data-p="${esc(m.media_path)}"></video>`:`<img data-p="${esc(m.media_path)}" alt="">`):"";
+    return `<div class="msg ${mine?"me":""}">${mine?"":`<div class="av">${esc(dn(m.user_id)[0])}</div>`}<div>${mine?"":`<div class="n">${esc(dn(m.user_id))}</div>`}<div class="b">${media}${esc(m.body||"")}</div></div><div class="tm">${fmt(m.created_at)}</div></div>`;
+  }).join("")+`</div>`;
+  main.querySelectorAll("[data-p]").forEach(el=>loadMedia(el.dataset.p,el));
+  if(near||!msgs._seen)main.scrollTop=main.scrollHeight;
+  msgs._seen=true;
+}
+async function refresh(){
+  if(!cur)return false;
+  const {data,error}=await sb.from("messages").select("*").eq("room_id",cur.id).eq("deleted",false).order("created_at",{ascending:false}).limit(300);
+  if(error){showErr(error.message);return false}
+  const list=data.reverse(),last=list.length?list[list.length-1].id:0,old=msgs.length?msgs[msgs.length-1].id:0;
+  const changed=list.length!==msgs.length||last!==old,seen=msgs._seen;
+  msgs=list;msgs._seen=seen;
+  if(changed&&list.some(m=>!S.users[m.user_id]))await loadUsers();
+  return changed;
+}
+async function openRoom(id){
+  cur=rooms.find(r=>r.id===id);msgs=[];
+  await refresh();draw();
+  clearInterval(timer);if(chan)sb.removeChannel(chan);
+  chan=sb.channel("room"+id).on("postgres_changes",{event:"INSERT",schema:"public",table:"messages",filter:"room_id=eq."+id},async()=>{if(await refresh())draw()}).subscribe();
+  timer=setInterval(async()=>{if(await refresh())draw()},10000);
+}
+function leave(){clearInterval(timer);if(chan)sb.removeChannel(chan);chan=null;cur=null;msgs=[];draw()}
+
+/* ---- 送信 ---- */
+async function send(row){
+  showErr("");
+  const {error}=await sb.from("messages").insert(Object.assign({room_id:cur.id,user_id:S.me.id},row));
+  if(error)return showErr("送信失敗: "+error.message);
+  if(await refresh())draw();
+}
+$("form").onsubmit=e=>{e.preventDefault();const v=$("txt").value.trim();if(!v)return;$("txt").value="";send({body:v})};
+$("clip").onclick=()=>$("file").click();
+$("file").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(f.size>MAX_MB*1024*1024)return showErr(MAX_MB+"MBまでです");
+  showErr("アップロード中...");
+  const path=`${cur.id}/${Date.now()}-${f.name.replace(/[^\w.\-]/g,"_")}`;
+  const {error}=await sb.storage.from("media").upload(path,f,{contentType:f.type});
+  if(error)return showErr("アップロード失敗: "+error.message);
+  await send({media_path:path,media_kind:f.type.startsWith("video")?"vid":"img"});
+};
+$("add").onclick=async()=>{
+  const t=prompt("ルーム名");if(!t)return;
+  const {error}=await sb.from("rooms").insert({name:t});
+  if(error)return showErr(error.message);
+  await loadRooms();draw();
+};
+
+/* ---- 管理画面 ---- */
+async function adminView(){
+  chrome(["out","nav"]);$("ttl").textContent="管理画面";
+  $("main").innerHTML=`<div class="pad">読み込み中...</div>`;
+  let us,ms,rs;
+  try{[us,ms,rs]=await Promise.all([fetchAll("profiles","created_at"),fetchAll("messages","created_at"),fetchAll("rooms","created_at")])}
+  catch(e){return showErr(e.message)}
+  S.users=Object.fromEntries(us.map(u=>[u.id,u]));
+  const rn=id=>(rs.find(r=>r.id===id)||{}).name||"?";
+  const pend=us.filter(u=>!u.approved),mem=us.filter(u=>u.approved);
+  $("main").innerHTML=`<div class="pad adm"><div class="stats"><div class="st"><b>${mem.length}</b><span>メンバー</span></div><div class="st"><b>${rs.length}</b><span>ルーム</span></div><div class="st"><b>${ms.length}</b><span>メッセージ</span></div></div>
+  <button class="btn g" id="exp">全ログをJSONで保存(バックアップ)</button>
+  <h3>承認待ち (${pend.length})</h3>${pend.map(u=>`<div class="row"><div class="x">${esc(u.display_name)} (@${esc(u.username)})<small>${esc(u.memo||"")}</small></div><button class="sm" data-ap="${u.id}">承認</button></div>`).join("")||`<p style="font-size:13px;color:var(--sub)">いません</p>`}
+  <h3>メンバー</h3>${mem.map(u=>`<div class="row"><div class="x">${esc(u.display_name)} (@${esc(u.username)})<small>${u.role==="admin"?"管理者 / ":""}発言 ${ms.filter(m=>m.user_id===u.id).length}件</small></div>${u.id===S.me.id?"":`<button class="sm d" data-ap="${u.id}">停止</button>`}</div>`).join("")}
+  <h3>メッセージ(最新100件)</h3>${ms.slice(-100).reverse().map(m=>`<div class="row"><div class="x"><small>${esc(rn(m.room_id))} / ${esc(dn(m.user_id))} / ${fmt(m.created_at)}${m.deleted?" / 非表示中":""}</small>${m.media_path?(m.media_kind==="vid"?"🎬 ":"🖼 "):""}${esc(m.body||"")}</div><button class="sm ${m.deleted?"":"d"}" data-dl="${m.id}">${m.deleted?"復元":"削除"}</button></div>`).join("")}</div>`;
+  const M=$("main");
+  M.querySelector("#exp").onclick=()=>{
+    const data=ms.map(m=>({room:rn(m.room_id),user:dn(m.user_id),at:m.created_at,body:m.body,media:m.media_path,deleted:m.deleted}));
+    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="chatlog-"+new Date().toISOString().slice(0,10)+".json";a.click();
+  };
+  M.querySelectorAll("[data-ap]").forEach(b=>b.onclick=async()=>{
+    const u=S.users[b.dataset.ap];
+    const {error}=await sb.from("profiles").update({approved:!u.approved}).eq("id",u.id);
+    if(error)showErr(error.message);adminView();
+  });
+  M.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{
+    const m=ms.find(x=>x.id==b.dataset.dl);
+    const {error}=await sb.from("messages").update({deleted:!m.deleted}).eq("id",m.id);
+    if(error)showErr(error.message);adminView();
+  });
+}
+
+/* ---- 管理画面のパスコード ---- */
+const PK=()=>"gc_pin_"+S.me.id;
+const b2u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function hashPin(pin,salt){
+  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
+  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},k,256);
+  return btoa(String.fromCharCode(...new Uint8Array(bits)));
+}
+function openAdmin(){
+  if(S.unlockedAt&&Date.now()-S.unlockedAt<IDLE){S.unlockedAt=Date.now();return adminView()}
+  pinView();
+}
+function pinView(){
+  chrome(["out","nav"]);$("ttl").textContent="管理画面";
+  let rec=null;try{rec=JSON.parse(LS.getItem(PK()))}catch(e){}
+  const first=!rec;
+  $("main").innerHTML=`<div class="pad"><p>${first?"管理画面のパスコード(数字6桁)を決めてください。この端末だけに保存されます。":"パスコード(数字6桁)を入力してください"}</p>
+   <input id="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="●●●●●●">
+   ${first?`<label>もう一度入力</label><input id="p2" type="password" inputmode="numeric" maxlength="6" autocomplete="off">`:""}
+   <button class="btn" id="pk">${first?"設定して開く":"開く"}</button>
+   ${first?"":`<button class="btn g" id="pf">忘れた(ログアウトして設定し直す)</button>`}</div>`;
+  $("pk").onclick=async()=>{
+    const v=$("p1").value;showErr("");
+    if(!/^\d{6}$/.test(v))return showErr("数字6桁で入力してください");
+    if(first){
+      if(v!==$("p2").value)return showErr("2回の入力が違います");
+      const salt=crypto.getRandomValues(new Uint8Array(16));
+      try{LS.setItem(PK(),JSON.stringify({s:btoa(String.fromCharCode(...salt)),h:await hashPin(v,salt)}));LS.removeItem("gc_fail")}catch(e){return showErr("この端末では保存できません")}
+      S.unlockedAt=Date.now();return adminView();
+    }
+    if(await hashPin(v,b2u(rec.s))===rec.h){try{LS.removeItem("gc_fail")}catch(e){}S.unlockedAt=Date.now();return adminView()}
+    let n=1;try{n=(+LS.getItem("gc_fail")||0)+1;LS.setItem("gc_fail",n)}catch(e){}
+    if(n>=5){try{LS.removeItem("gc_fail")}catch(e){}await logout();return showErr("5回間違えたのでログアウトしました")}
+    showErr(`違います(あと${5-n}回でログアウトします)`);
+  };
+  if($("pf"))$("pf").onclick=async()=>{try{LS.removeItem(PK())}catch(e){}await logout()};
+}
+document.addEventListener("click",()=>{if(S.unlockedAt)S.unlockedAt=Date.now()});
+setInterval(()=>{
+  if(S.unlockedAt&&Date.now()-S.unlockedAt>=IDLE){
+    S.unlockedAt=0;
+    if(tab==="adm"){tab="talk";$("tTalk").className="on";$("tAdm").className="";cur=null;draw();showErr("操作がなかったので管理画面をロックしました")}
+  }
+},15000);
+
+/* ---- ボタン類 ---- */
+$("back").onclick=leave;
+$("out").onclick=logout;
+$("tTalk").onclick=()=>{tab="talk";$("tTalk").className="on";$("tAdm").className="";cur=null;draw()};
+$("tAdm").onclick=()=>{tab="adm";$("tAdm").className="on";$("tTalk").className="";cur=null;openAdmin()};
+boot();
+</script>
+</body>
+</html>
