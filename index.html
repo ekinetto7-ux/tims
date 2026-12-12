@@ -64,7 +64,7 @@ nav button.on{color:var(--acc)}
   <input type="text" id="txt" placeholder="メッセージを入力" autocomplete="off">
   <button class="ib send" type="submit">➤</button>
 </form>
-<nav id="nav" class="hide"><button id="tTalk" class="on">トーク</button><button id="tAdm">管理画面</button></nav>
+<nav id="nav" class="hide"></nav>
 
 <script>
 /* ===== ここだけ書き換えてください(Supabaseの画面からコピー) ===== */
@@ -116,26 +116,25 @@ function authView(mode){
   $("main").innerHTML=`<div class="pad"><label>ログインID(英小文字・数字・_ の3〜20字)</label><input id="u" autocapitalize="none">
    <label>表示名(みんなに見える名前)</label><input id="n">
    <label>パスワード(8文字以上)</label><input id="p" type="password" autocomplete="new-password">
-   <label>管理者への本人確認メモ(例: 〇〇の友達)</label><input id="m">
    <label>下の文字を、そのまま入力してください</label>
    <canvas id="cv" width="220" height="64" style="border-radius:8px;background:#fff;display:block;margin-bottom:8px"></canvas>
    <input id="c" autocomplete="off" autocapitalize="characters">
-   <button class="btn" id="go">登録を申請する</button><button class="btn g" id="bk">ログイン画面に戻る</button></div>`;
+   <button class="btn" id="go">登録する</button><button class="btn g" id="bk">ログイン画面に戻る</button></div>`;
   const cv=$("cv").getContext("2d");
   for(let i=0;i<7;i++){cv.strokeStyle=`hsl(${Math.random()*360},60%,60%)`;cv.beginPath();cv.moveTo(Math.random()*220,Math.random()*64);cv.lineTo(Math.random()*220,Math.random()*64);cv.stroke()}
   [...code].forEach((ch,i)=>{cv.save();cv.translate(22+i*38,38);cv.rotate((Math.random()-.5)*.6);cv.font="bold 32px sans-serif";cv.fillStyle=`hsl(${Math.random()*360},70%,35%)`;cv.fillText(ch,-10,0);cv.restore()});
   $("bk").onclick=()=>authView("login");
   $("go").onclick=async()=>{
-    const u=$("u").value.trim().toLowerCase(),n=$("n").value.trim(),p=$("p").value,m=$("m").value.trim();
+    const u=$("u").value.trim().toLowerCase(),n=$("n").value.trim(),p=$("p").value;
     showErr("");
     if(!/^[a-z0-9_]{3,20}$/.test(u))return showErr("IDは英小文字・数字・_ の3〜20字です");
-    if(!n||!m)return showErr("表示名とメモを入力してください");
+    if(!n)return showErr("表示名を入力してください");
     if(p.length<8)return showErr("パスワードは8文字以上です");
     if($("c").value.trim().toUpperCase()!==code){showErr("画面の文字が違います");return authView("signup")}
     const {data,error}=await sb.auth.signUp({email:mail(u),password:p});
     if(error)return showErr(/registered|exists/i.test(error.message)?"そのIDはすでに使われています":"登録失敗: "+error.message);
     if(!data.session)return showErr("Supabaseの Confirm email をオフにしてください");
-    const r2=await sb.from("profiles").insert({id:data.user.id,username:u,display_name:n,memo:m});
+    const r2=await sb.from("profiles").insert({id:data.user.id,username:u,display_name:n,approved:true});
     if(r2.error)return showErr("登録失敗: "+r2.error.message);
     afterLogin(data.user);
   };
@@ -144,7 +143,7 @@ async function afterLogin(user){
   showErr("");
   const {data}=await sb.from("profiles").select("*").eq("id",user.id).maybeSingle();
   if(!data){showErr("登録情報が見つかりません。管理者に連絡してください");await sb.auth.signOut();return authView("login")}
-  S.me=data;S.admin=data.role==="admin"&&data.approved;
+  S.me=data;S.admin=false;
   if(!data.approved){
     chrome(["out"]);$("ttl").textContent="承認待ち";
     $("main").innerHTML=`<div class="pad"><p>${esc(data.display_name)} さんの申請は、管理者の承認待ちです。</p><button class="btn g" id="rc">承認されたか確認</button></div>`;
@@ -229,88 +228,9 @@ $("add").onclick=async()=>{
   await loadRooms();draw();
 };
 
-/* ---- 管理画面 ---- */
-async function adminView(){
-  chrome(["out","nav"]);$("ttl").textContent="管理画面";
-  $("main").innerHTML=`<div class="pad">読み込み中...</div>`;
-  let us,ms,rs;
-  try{[us,ms,rs]=await Promise.all([fetchAll("profiles","created_at"),fetchAll("messages","created_at"),fetchAll("rooms","created_at")])}
-  catch(e){return showErr(e.message)}
-  S.users=Object.fromEntries(us.map(u=>[u.id,u]));
-  const rn=id=>(rs.find(r=>r.id===id)||{}).name||"?";
-  const pend=us.filter(u=>!u.approved),mem=us.filter(u=>u.approved);
-  $("main").innerHTML=`<div class="pad adm"><div class="stats"><div class="st"><b>${mem.length}</b><span>メンバー</span></div><div class="st"><b>${rs.length}</b><span>ルーム</span></div><div class="st"><b>${ms.length}</b><span>メッセージ</span></div></div>
-  <button class="btn g" id="exp">全ログをJSONで保存(バックアップ)</button>
-  <h3>承認待ち (${pend.length})</h3>${pend.map(u=>`<div class="row"><div class="x">${esc(u.display_name)} (@${esc(u.username)})<small>${esc(u.memo||"")}</small></div><button class="sm" data-ap="${u.id}">承認</button></div>`).join("")||`<p style="font-size:13px;color:var(--sub)">いません</p>`}
-  <h3>メンバー</h3>${mem.map(u=>`<div class="row"><div class="x">${esc(u.display_name)} (@${esc(u.username)})<small>${u.role==="admin"?"管理者 / ":""}発言 ${ms.filter(m=>m.user_id===u.id).length}件</small></div>${u.id===S.me.id?"":`<button class="sm d" data-ap="${u.id}">停止</button>`}</div>`).join("")}
-  <h3>メッセージ(最新100件)</h3>${ms.slice(-100).reverse().map(m=>`<div class="row"><div class="x"><small>${esc(rn(m.room_id))} / ${esc(dn(m.user_id))} / ${fmt(m.created_at)}${m.deleted?" / 非表示中":""}</small>${m.media_path?(m.media_kind==="vid"?"🎬 ":"🖼 "):""}${esc(m.body||"")}</div><button class="sm ${m.deleted?"":"d"}" data-dl="${m.id}">${m.deleted?"復元":"削除"}</button></div>`).join("")}</div>`;
-  const M=$("main");
-  M.querySelector("#exp").onclick=()=>{
-    const data=ms.map(m=>({room:rn(m.room_id),user:dn(m.user_id),at:m.created_at,body:m.body,media:m.media_path,deleted:m.deleted}));
-    const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.download="chatlog-"+new Date().toISOString().slice(0,10)+".json";a.click();
-  };
-  M.querySelectorAll("[data-ap]").forEach(b=>b.onclick=async()=>{
-    const u=S.users[b.dataset.ap];
-    const {error}=await sb.from("profiles").update({approved:!u.approved}).eq("id",u.id);
-    if(error)showErr(error.message);adminView();
-  });
-  M.querySelectorAll("[data-dl]").forEach(b=>b.onclick=async()=>{
-    const m=ms.find(x=>x.id==b.dataset.dl);
-    const {error}=await sb.from("messages").update({deleted:!m.deleted}).eq("id",m.id);
-    if(error)showErr(error.message);adminView();
-  });
-}
-
-/* ---- 管理画面のパスコード ---- */
-const PK=()=>"gc_pin_"+S.me.id;
-const b2u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
-async function hashPin(pin,salt){
-  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pin),"PBKDF2",false,["deriveBits"]);
-  const bits=await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},k,256);
-  return btoa(String.fromCharCode(...new Uint8Array(bits)));
-}
-function openAdmin(){
-  if(S.unlockedAt&&Date.now()-S.unlockedAt<IDLE){S.unlockedAt=Date.now();return adminView()}
-  pinView();
-}
-function pinView(){
-  chrome(["out","nav"]);$("ttl").textContent="管理画面";
-  let rec=null;try{rec=JSON.parse(LS.getItem(PK()))}catch(e){}
-  const first=!rec;
-  $("main").innerHTML=`<div class="pad"><p>${first?"管理画面のパスコード(数字6桁)を決めてください。この端末だけに保存されます。":"パスコード(数字6桁)を入力してください"}</p>
-   <input id="p1" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="●●●●●●">
-   ${first?`<label>もう一度入力</label><input id="p2" type="password" inputmode="numeric" maxlength="6" autocomplete="off">`:""}
-   <button class="btn" id="pk">${first?"設定して開く":"開く"}</button>
-   ${first?"":`<button class="btn g" id="pf">忘れた(ログアウトして設定し直す)</button>`}</div>`;
-  $("pk").onclick=async()=>{
-    const v=$("p1").value;showErr("");
-    if(!/^\d{6}$/.test(v))return showErr("数字6桁で入力してください");
-    if(first){
-      if(v!==$("p2").value)return showErr("2回の入力が違います");
-      const salt=crypto.getRandomValues(new Uint8Array(16));
-      try{LS.setItem(PK(),JSON.stringify({s:btoa(String.fromCharCode(...salt)),h:await hashPin(v,salt)}));LS.removeItem("gc_fail")}catch(e){return showErr("この端末では保存できません")}
-      S.unlockedAt=Date.now();return adminView();
-    }
-    if(await hashPin(v,b2u(rec.s))===rec.h){try{LS.removeItem("gc_fail")}catch(e){}S.unlockedAt=Date.now();return adminView()}
-    let n=1;try{n=(+LS.getItem("gc_fail")||0)+1;LS.setItem("gc_fail",n)}catch(e){}
-    if(n>=5){try{LS.removeItem("gc_fail")}catch(e){}await logout();return showErr("5回間違えたのでログアウトしました")}
-    showErr(`違います(あと${5-n}回でログアウトします)`);
-  };
-  if($("pf"))$("pf").onclick=async()=>{try{LS.removeItem(PK())}catch(e){}await logout()};
-}
-document.addEventListener("click",()=>{if(S.unlockedAt)S.unlockedAt=Date.now()});
-setInterval(()=>{
-  if(S.unlockedAt&&Date.now()-S.unlockedAt>=IDLE){
-    S.unlockedAt=0;
-    if(tab==="adm"){tab="talk";$("tTalk").className="on";$("tAdm").className="";cur=null;draw();showErr("操作がなかったので管理画面をロックしました")}
-  }
-},15000);
-
 /* ---- ボタン類 ---- */
 $("back").onclick=leave;
 $("out").onclick=logout;
-$("tTalk").onclick=()=>{tab="talk";$("tTalk").className="on";$("tAdm").className="";cur=null;draw()};
-$("tAdm").onclick=()=>{tab="adm";$("tAdm").className="on";$("tTalk").className="";cur=null;openAdmin()};
 boot();
 </script>
 </body>
