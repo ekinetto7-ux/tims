@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OIDO SHOOTING RANGE｜音感反応・電子ターゲット</title>
+<style>
+  :root {
+    --bg: #070a07; --panel: #111711; --border: #263326;
+    --green: #4ade80; --amber: #facc15; --red: #ef4444; --blue: #38bdf8; --text: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Courier New', Consolas, "Hiragino Kaku Gothic ProN", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 0.6rem; display: flex; flex-direction: column; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; background: var(--panel); border: 1px solid var(--border); padding: 0.5rem 0.7rem; border-radius: 8px; margin-bottom: 0.6rem; }
+  .brand { font-weight: bold; color: var(--amber); font-size: 0.9rem; }
+  .back-link { background: #1e293b; color: #fff; text-decoration: none; padding: 0.3rem 0.6rem; border-radius: 5px; font-size: 0.75rem; font-weight: bold; border: 1px solid #475569; }
+  .mic-box { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 0.6rem; margin-bottom: 0.6rem; }
+  .mic-header { display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; margin-bottom: 0.4rem; }
+  .meter-bg { width: 100%; height: 14px; background: #000; border-radius: 7px; overflow: hidden; border: 1px solid #334155; position: relative; }
+  .meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #22c55e, #eab308, #ef4444); transition: width 0.05s; }
+  .threshold-line { position: absolute; top: 0; bottom: 0; width: 3px; background: #fff; left: 60%; }
+  .slider-row { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem; font-size: 0.75rem; color: #cbd5e1; }
+  input[type="range"] { flex: 1; accent-color: var(--green); }
+  .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.6rem; }
+  .tab { background: #161e16; color: #94a3b8; border: 1px solid var(--border); padding: 0.6rem 0.2rem; border-radius: 6px; font-size: 0.78rem; font-weight: bold; text-align: center; cursor: pointer; }
+  .tab.active { background: #b45309; color: #fff; border-color: var(--amber); }
+  .display-card { background: var(--panel); border: 2px solid var(--border); border-radius: 12px; padding: 1.2rem 0.5rem; text-align: center; margin-bottom: 0.6rem; }
+  .sub-label { font-size: 0.85rem; color: #94a3b8; margin-bottom: 0.2rem; }
+  .big-num { font-size: 3.8rem; font-weight: 900; color: var(--green); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .big-num.wait { color: var(--amber); }
+  .big-num.fire { color: var(--red); }
+  .panel { display: none; flex-direction: column; gap: 0.6rem; flex: 1; }
+  .panel.active { display: flex; }
+  .rule-tip { background: #0a0f0a; border-left: 3px solid var(--blue); padding: 0.5rem 0.6rem; font-size: 0.78rem; color: #e2e8f0; line-height: 1.4; }
+  button { font-family: inherit; cursor: pointer; border: none; border-radius: 8px; font-weight: bold; padding: 0.9rem; font-size: 1.05rem; }
+  button:active { transform: scale(0.96); }
+  .btn-green { background: #16a34a; color: #fff; }
+  .btn-amber { background: #ca8a04; color: #fff; }
+  .btn-blue { background: #0284c7; color: #fff; }
+  .btn-red { background: #dc2626; color: #fff; }
+  .hit-flash { animation: flash 0.25s; }
+  @keyframes flash { 0% { background: #ef4444; } 100% { background: var(--panel); } }
+</style>
+</head><body>
+  <div class="top-bar">
+    <span class="brand">OIDO RANGE</span>
+    <a class="back-link" href="index.html">← バトル端末へ</a>
+  </div>
+
+  <div class="mic-box">
+    <div class="mic-header">
+      <span id="micStatus">マイク待機中</span>
+      <button class="btn-green" style="padding:0.35rem 0.6rem;font-size:0.78rem;" onclick="initMic()">マイク開始</button>
+    </div>
+    <div class="meter-bg">
+      <div id="meterFill" class="meter-fill"></div>
+      <div id="thLine" class="threshold-line"></div>
+    </div>
+    <div class="slider-row">
+      <span>感度</span>
+      <input id="thRange" type="range" min="15" max="90" value="60" oninput="updateTh()">
+      <span id="thVal">60</span>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" onclick="setMode('draw', this)">⚡ 早撃ち</div>
+    <div class="tab" onclick="setMode('speed', this)">🔥 30秒連打</div>
+    <div class="tab" onclick="setMode('call', this)">🎯 番号指示</div>
+  </div>
+
+  <div id="card" class="display-card">
+    <div id="subLabel" class="sub-label">的のうしろにスマホを置く</div>
+    <div id="bigNum" class="big-num">READY</div>
+  </div>
+
+  <div id="p-draw" class="panel active">
+    <div class="rule-tip">開始後ランダム待機→合図で射撃。音検知で反応タイム計測。</div>
+    <button class="btn-green" onclick="startDraw()">早撃ちスタート</button>
+  </div>
+
+  <div id="p-speed" class="panel">
+    <div class="rule-tip">30秒間でヒット音を何回鳴らせるか計測。</div>
+    <button class="btn-amber" onclick="startSpeed()">30秒スタート</button>
+  </div>
+
+  <div id="p-call" class="panel">
+    <div class="rule-tip">的を1・2・3番に並べる。呼ばれた番号を撃つ。</div>
+    <button class="btn-blue" onclick="startCall()">指示スタート</button>
+  </div>
+
+  <button class="btn-red" onclick="stopAll()">ストップ</button>
+
+<script>
+  let mode = 'draw', threshold = 60, lastHit = 0;
+  let analyser, dataArr, waitTimer, loopTimer;
+  let phase = 'idle', goTime = 0, hits = 0, secLeft = 30;
+
+  function speak(t) {
+    if (!('speechSynthesis' in window)) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = 'ja-JP';
+    u.rate = 1.15;
+    speechSynthesis.speak(u);
+  }
+
+  function beep(freq = 880, ms = 120) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator();
+    o.frequency.value = freq;
+    o.connect(ctx.destination);
+    o.start();
+    setTimeout(() => { o.stop(); ctx.close(); }, ms);
+  }
+
+  function updateTh() {
+    threshold = Number(document.getElementById('thRange').value);
+    document.getElementById('thVal').textContent = threshold;
+    document.getElementById('thLine').style.left = threshold + '%';
+  }
+
+  async function initMic() {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const src = ctx.createMediaStreamSource(stream);
+      analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      src.connect(analyser);
+      dataArr = new Uint8Array(analyser.frequencyBinCount);
+      document.getElementById('micStatus').textContent = 'マイク稼働中';
+      watchMic();
+    } catch (e) {
+      document.getElementById('micStatus').textContent = 'マイク許可が必要';
+    }
+  }
+
+  function watchMic() {
+    if (!analyser) return;
+    analyser.getByteTimeDomainData(dataArr);
+    let peak = 0;
+    for (let i = 0; i < dataArr.length; i++) {
+      const v = Math.abs(dataArr[i] - 128);
+      if (v > peak) peak = v;
+    }
+    const level = Math.min(100, Math.round((peak / 128) * 180));
+    document.getElementById('meterFill').style.width = level + '%';
+    const now = Date.now();
+    if (level >= threshold && now - lastHit > 250) {
+      lastHit = now;
+      onSoundHit();
+    }
+    requestAnimationFrame(watchMic);
+  }
+
+  function setMode(m, el) {
+    stopAll();
+    mode = m;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('p-' + m).classList.add('active');
+    setView('READY', '的のうしろにスマホを置く', '');
+  }
+
+  function setView(main, sub, cls) {
+    const b = document.getElementById('bigNum');
+    b.textContent = main;
+    b.className = 'big-num' + (cls ? ' ' + cls : '');
+    document.getElementById('subLabel').textContent = sub;
+  }
+
+  function flashCard() {
+    const c = document.getElementById('card');
+    c.classList.remove('hit-flash');
+    void c.offsetWidth;
+    c.classList.add('hit-flash');
+  }
+
+  function startDraw() {
+    stopAll();
+    phase = 'wait';
+    setView('WAIT', '合図まで撃つな', 'wait');
+    const delay = 2000 + Math.random() * 3000;
+    waitTimer = setTimeout(() => {
+      phase = 'go';
+      goTime = performance.now();
+      beep(1040, 180);
+      setView('FIRE!', '今すぐ撃て', 'fire');
+    }, delay);
+  }
+
+  function startSpeed() {
+    stopAll();
+    phase = 'speed';
+    hits = 0;
+    secLeft = 30;
+    beep(880, 150);
+    setView('0 HIT', '残り 30秒', '');
+    loopTimer = setInterval(() => {
+      secLeft--;
+      if (secLeft <= 0) {
+        stopAll();
+        beep(330, 350);
+        setView(hits + ' HIT', '終了', '');
+        speak(hits + 'ヒット');
+      } else {
+        setView(hits + ' HIT', '残り ' + secLeft + '秒', '');
+      }
+    }, 1000);
+  }
+
+  function startCall() {
+    stopAll();
+    phase = 'call';
+    const nextNum = () => {
+      const n = 1 + Math.floor(Math.random() * 3);
+      setView(n + '番', '呼ばれた的を撃て', 'fire');
+      speak(n + 'ばん');
+    };
+    nextNum();
+    loopTimer = setInterval(nextNum, 3500);
+  }
+
+  function onSoundHit() {
+    flashCard();
+    if (phase === 'wait') {
+      stopAll();
+      setView('フライング', '合図より早い', 'fire');
+      beep(220, 250);
+    } else if (phase === 'go') {
+      const sec = ((performance.now() - goTime) / 1000).toFixed(2);
+      phase = 'idle';
+      setView(sec + 's', '反応タイム', '');
+      speak(sec + 'びょう');
+    } else if (phase === 'speed') {
+      hits++;
+      beep(1200, 60);
+      setView(hits + ' HIT', '残り ' + secLeft + '秒', '');
+    }
+  }
+
+  function stopAll() {
+    clearTimeout(waitTimer);
+    clearInterval(loopTimer);
+    phase = 'idle';
+  }
+</script>
+</body>
+</html>
+
