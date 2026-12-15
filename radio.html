@@ -33,7 +33,7 @@
   .quick-signals { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; width:100%; margin-top:.7rem; }
   .sig-btn { background:#1e293b; color:#f8fafc; border:1px solid #475569; padding:.6rem .2rem; border-radius:6px; font-size:.74rem; font-weight:bold; cursor:pointer; }
   .sig-btn:active { background:#334155; }
-  .settings { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; margin-top:.5rem; }
+  .settings { display:grid; grid-template-columns:repeat(4,1fr); gap:.4rem; margin-top:.5rem; }
   .tog { background:#1e293b; color:#94a3b8; border:1px solid #475569; padding:.4rem .2rem; border-radius:6px; font-size:.7rem; font-weight:bold; cursor:pointer; }
   .tog.on { background:#14532d; color:#bbf7d0; border-color:var(--green); }
   .vol { display:flex; align-items:center; gap:.5rem; margin-top:.5rem; font-size:.75rem; color:#94a3b8; }
@@ -85,6 +85,7 @@
       <button class="tog on" id="tgNoise" onclick="toggle('noise',this)">📻 ノイズ</button>
       <button class="tog on" id="tgFx" onclick="toggle('fx',this)">🎚️ 無線ボイス</button>
       <button class="tog on" id="tgVib" onclick="toggle('vib',this)">📳 振動</button>
+      <button class="tog on" id="tgVoice" onclick="toggle('voice',this)">🗣️ 音声</button>
     </div>
     <div class="vol">🔈 <input id="vol" type="range" min="0" max="100" value="80" oninput="setVol(this.value)"> 🔊</div>
     <div class="log" id="log"></div>
@@ -96,13 +97,14 @@
   const myId = 'oido_' + Math.random().toString(36).slice(2, 9);
   let team = 'red', topic = '', ws = null, pingTimer = null;
   let localStream = null, peers = {}, isTalking = false;
-  const opt = { noise:true, fx:true, vib:true, vol:0.8 };
+  const opt = { noise:true, fx:true, vib:true, voice:true, vol:0.8 };
 
   /* ========== 音声エンジン ========== */
   let ctx = null, master = null, noiseBuf = null, staticNode = null, crackleTimer = null, rxTimeout = null;
   const fxNodes = {};
 
   function initAudio() {
+    primeVoice();
     if (!ctx) {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       master = ctx.createGain(); master.gain.value = opt.vol; master.connect(ctx.destination);
@@ -174,6 +176,27 @@
     hold()    { tone(1200, 0.25, 0.25, 'triangle'); },
     err()     { tone(300, 0.25, 0.3, 'sawtooth'); }
   };
+
+  // 合図ボタンの音声読み上げ
+  const SPEECH = { enemy:'敵発見！', help:'援護たのむ！', hit:'ヒットされた', ok:'了解', move:'移動する', hold:'待機して' };
+  let voicePrimed = false;
+  function speak(text, delay = 0) {
+    if (!opt.voice || !('speechSynthesis' in window)) return;
+    const go = () => {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'ja-JP'; u.rate = 1.15; u.pitch = 0.9; u.volume = Math.max(0.2, opt.vol);
+      const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.startsWith('ja'));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    };
+    delay ? setTimeout(go, delay) : go();
+  }
+  function primeVoice() {
+    if (voicePrimed || !('speechSynthesis' in window)) return;
+    voicePrimed = true;
+    const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u);
+  }
 
   function vibrate(p) { if (opt.vib && navigator.vibrate) navigator.vibrate(p); }
 
@@ -395,10 +418,7 @@
       vibrate(msg.kind === 'help' || msg.kind === 'enemy' ? [120, 60, 120, 60, 120] : [80]);
       setStatus(`📩 受信：${msg.text}`);
       addLog(`📩 ${msg.text}`);
-      if ('speechSynthesis' in window) {
-        const u = new SpeechSynthesisUtterance(msg.text.replace(/[^\u3000-\u9fff\uff00-\uffefA-Za-z0-9！？、。 ]/g, ''));
-        u.lang = 'ja-JP'; u.volume = opt.vol; setTimeout(() => speechSynthesis.speak(u), 450);
-      }
+      speak(SPEECH[msg.kind] || msg.text.replace(/[^\u3000-\u9fff\uff00-\uffefA-Za-z0-9！？、。 ]/g, ''), 450);
     }
   }
 
@@ -430,6 +450,7 @@
   function sendSignal(text, kind) {
     initAudio(); (SFX[kind] || SFX.click)(); vibrate(50);
     setStatus(`📤 送信：${text}`); addLog(`📤 ${text}`);
+    speak(SPEECH[kind] || text, 350);
     sendSignalMsg({ type: 'sig', text, kind });
   }
 
