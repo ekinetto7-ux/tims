@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>OIDO DIRECT RADIO｜直結スマホ無線機</title>
+<title>OIDO EASY RADIO｜番号だけで繋がる無線機</title>
 <style>
   :root {
     --bg: #070a07; --panel: #111711; --border: #263326;
@@ -11,59 +11,62 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
   body { font-family: 'Courier New', Consolas, "Hiragino Kaku Gothic ProN", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 0.6rem; display: flex; flex-direction: column; }
-  .top-bar { display: flex; justify-content: space-between; align-items: center; background: var(--panel); border: 1px solid var(--border); padding: 0.5rem 0.7rem; border-radius: 8px; margin-bottom: 0.5rem; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; background: var(--panel); border: 1px solid var(--border); padding: 0.5rem 0.7rem; border-radius: 8px; margin-bottom: 0.6rem; }
   .brand { font-weight: bold; color: var(--green); font-size: 0.9rem; }
   .back-link { background: #1e293b; color: #fff; text-decoration: none; padding: 0.3rem 0.6rem; border-radius: 5px; font-size: 0.75rem; font-weight: bold; border: 1px solid #475569; }
-  .status-box { background: #000; border: 2px solid #334155; border-radius: 8px; padding: 0.55rem; text-align: center; font-size: 0.85rem; color: var(--amber); margin-bottom: 0.5rem; font-weight: bold; }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem; margin-bottom: 0.5rem; }
-  .step-title { font-size: 0.8rem; color: var(--blue); font-weight: bold; margin-bottom: 0.35rem; }
-  .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-bottom: 0.4rem; }
-  button { font-family: inherit; cursor: pointer; border: none; border-radius: 6px; font-weight: bold; padding: 0.6rem 0.3rem; font-size: 0.82rem; }
-  .btn-green { background: #16a34a; color: #fff; }
-  .btn-blue { background: #0284c7; color: #fff; }
-  .btn-amber { background: #ca8a04; color: #fff; }
-  textarea { width: 100%; height: 48px; background: #000; color: #4ade80; border: 1px solid #475569; border-radius: 6px; padding: 0.4rem; font-size: 0.72rem; user-select: text; margin-bottom: 0.35rem; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; margin-bottom: 0.6rem; }
+  .label { font-size: 0.78rem; color: #94a3b8; margin-bottom: 0.35rem; }
+  .ch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.6rem; }
+  .ch-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; padding: 0.55rem; border-radius: 6px; font-weight: bold; font-size: 0.82rem; cursor: pointer; }
+  .ch-btn.active { background: #15803d; color: #fff; border-color: var(--green); }
+  .row { display: flex; gap: 0.4rem; }
+  input { flex: 1; background: #000; color: #4ade80; border: 2px solid #475569; border-radius: 6px; padding: 0.5rem; font-family: inherit; font-size: 1.3rem; font-weight: bold; text-align: center; user-select: text; }
+  .btn-conn { background: #0284c7; color: #fff; border: none; border-radius: 6px; padding: 0 1.2rem; font-weight: bold; font-size: 1rem; cursor: pointer; }
+  .status-box { background: #000; border: 2px solid #334155; border-radius: 8px; padding: 0.65rem; text-align: center; font-size: 0.9rem; color: var(--amber); margin-bottom: 0.6rem; font-weight: bold; }
   .ptt-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
   .ptt-btn {
-    width: 195px; height: 195px; border-radius: 50%;
+    width: 215px; height: 215px; border-radius: 50%;
     background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
     border: 6px solid #475569; color: #cbd5e1;
-    font-size: 1.2rem; font-weight: 900;
+    font-size: 1.25rem; font-weight: 900;
     box-shadow: 0 8px 25px rgba(0,0,0,0.8);
-    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.3rem;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.4rem;
     cursor: pointer; touch-action: none;
   }
-  .ptt-btn.talking { background: radial-gradient(circle, #dc2626 0%, #7f1d1d 100%); border-color: #fca5a5; color: #fff; transform: scale(0.96); }
-  .ptt-btn.receiving { background: radial-gradient(circle, #16a34a 0%, #14532d 100%); border-color: #86efac; color: #fff; }
-  .quick-signals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; width: 100%; margin-top: 0.7rem; }
-  .sig-btn { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 0.6rem 0.2rem; font-size: 0.76rem; }
+  .ptt-btn.talking { background: radial-gradient(circle, #dc2626 0%, #7f1d1d 100%); border-color: #fca5a5; color: #fff; transform: scale(0.96); box-shadow: 0 0 35px rgba(239, 68, 68, 0.8); }
+  .ptt-btn.receiving { background: radial-gradient(circle, #16a34a 0%, #14532d 100%); border-color: #86efac; color: #fff; box-shadow: 0 0 35px rgba(74, 222, 128, 0.8); }
+  .quick-signals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; width: 100%; margin-top: 0.8rem; }
+  .sig-btn { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 0.65rem 0.2rem; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
 </style>
-</head><body>
+</head>
+<body>
   <div class="top-bar">
-    <span class="brand">📡 OIDO DIRECT RADIO</span>
+    <span class="brand">📡 OIDO EASY RADIO</span>
     <a class="back-link" href="index.html">← バトル端末へ</a>
   </div>
 
-  <div id="statusBox" class="status-box">まず「① 親機で作る」か「② 子機で繋ぐ」を押す</div>
-
   <div class="card">
-    <div class="step-title">手順（LINE等で文字を1回送るだけで直結します）</div>
-    <div class="btn-row">
-      <button class="btn-blue" onclick="createHost()">① 親機：接続コード作成</button>
-      <button class="btn-green" onclick="connectClient()">② 子機：貼って応答作成</button>
+    <div class="label">① チームを選ぶ（同じチームは同じ色）</div>
+    <div class="ch-grid">
+      <button class="ch-btn active" onclick="selectTeam('red', this)">🔴 赤チーム</button>
+      <button class="ch-btn" onclick="selectTeam('yellow', this)">🟡 黄チーム</button>
+      <button class="ch-btn" onclick="selectTeam('all', this)">📢 全員共通</button>
     </div>
-    <textarea id="sigBox" placeholder="ここに接続コードが出ます（または相手のコードを貼り付け）"></textarea>
-    <div class="btn-row">
-      <button class="btn-amber" onclick="copyCode()">📋 コードをコピー</button>
-      <button class="btn-green" onclick="finishHost()">③ 親機：応答を貼って完了</button>
+
+    <div class="label">② チャンネル番号（数字4桁・同じ番号にする）</div>
+    <div class="row">
+      <input id="roomNum" type="tel" value="1234" maxlength="6">
+      <button class="btn-conn" onclick="bootRadio()">接続！</button>
     </div>
   </div>
+
+  <div id="statusBox" class="status-box">番号を合わせて「接続！」を押すだけ</div>
 
   <div class="ptt-wrap">
     <button id="pttBtn" class="ptt-btn"
       onmousedown="startTalk()" onmouseup="stopTalk()" onmouseleave="stopTalk()"
       ontouchstart="startTalk(event)" ontouchend="stopTalk(event)" ontouchcancel="stopTalk(event)">
-      <span style="font-size:2.2rem;">🎙️</span>
+      <span style="font-size:2.4rem;">🎙️</span>
       <span id="pttLabel">押しながら話す</span>
     </button>
 
@@ -77,11 +80,24 @@
   <audio id="remoteAudio" autoplay playsinline></audio>
 
 <script>
-  let pc = null;
-  let dc = null;
+  let team = 'red';
+  let peer = null;
   let localStream = null;
+  let dataConns = [];
   let isTalking = false;
   let audioCtx = null;
+
+  // URLが変換されて壊れないよう動的にスクリプトを読み込む
+  function loadPeerScript() {
+    return new Promise((resolve, reject) => {
+      if (window.Peer) return resolve();
+      const s = document.createElement('script');
+      s.src = ['https://', 'https://unpkg.com', 'peerjs@1.5.4/dist/', 'peerjs.min.js'].join('');
+      s.onload = resolve;
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
 
   function initAudio() {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -100,87 +116,109 @@
     osc.start(); osc.stop(audioCtx.currentTime + 0.08);
   }
 
-  function setStatus(msg) { document.getElementById('statusBox').textContent = msg; }
-
-  async function setupPeer() {
-    initAudio();
-    localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-    localStream.getAudioTracks().forEach(t => t.enabled = false);
-    pc = new RTCPeerConnection({ iceServers: [] });
-    localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
-    pc.ontrack = (e) => {
-      const a = document.getElementById('remoteAudio');
-      a.srcObject = e.streams[0];
-      a.play().catch(() => {});
-      setStatus('🟢 無線リンク確立！通話できます！');
-    };
-    pc.onconnectionstatechange = () => {
-      if (pc.connectionState === 'connected') setStatus('🟢 無線リンク確立！通話できます！');
-    };
+  function selectTeam(t, el) {
+    team = t;
+    document.querySelectorAll('.ch-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    setStatus('チーム変更：「接続！」を押してください');
   }
 
-  function bindDC(channel) {
-    dc = channel;
-    dc.onopen = () => setStatus('🟢 無線リンク確立！通話できます！');
-    dc.onmessage = (e) => {
-      const data = JSON.parse(e.data);
+  function setStatus(msg) { document.getElementById('statusBox').textContent = msg; }
+
+  async function bootRadio() {
+    initAudio();
+    const num = document.getElementById('roomNum').value.trim().replace(/[^0-9]/g, '');
+    if (!num) return alert('数字を入れてください');
+
+    setStatus('通信準備中...');
+    try {
+      await loadPeerScript();
+    } catch (e) {
+      return setStatus('❌ ネット接続を確認してください');
+    }
+
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      localStream.getAudioTracks().forEach(t => t.enabled = false);
+    } catch (e) {
+      return setStatus('❌ マイクを許可してください');
+    }
+
+    if (peer) peer.destroy();
+    dataConns = [];
+
+    const hostId = `oido-easy-${num}-${team}-host`;
+    const cfg = {
+      config: {
+        iceServers: [
+          { urls: ['stun:', 'stun.l.google', '.com:19302'].join('') },
+          { urls: ['stun:', 'stun1.l.google', '.com:19302'].join('') }
+        ]
+      }
+    };
+
+    peer = new Peer(hostId, cfg);
+
+    peer.on('open', () => {
+      setStatus(`🟢 待機中（${num}ch）相手の接続待ち`);
+    });
+
+    peer.on('error', (err) => {
+      if (err.type === 'unavailable-id') {
+        peer.destroy();
+        connectClient(hostId, num, cfg);
+      } else {
+        setStatus(`⚠️ 接続中... もう一度「接続！」`);
+      }
+    });
+
+    peer.on('call', (call) => {
+      call.answer(localStream);
+      attachStream(call);
+    });
+
+    peer.on('connection', (conn) => setupData(conn, true));
+  }
+
+  function connectClient(hostId, num, cfg) {
+    peer = new Peer(cfg);
+    peer.on('open', () => {
+      const call = peer.call(hostId, localStream);
+      attachStream(call);
+      const conn = peer.connect(hostId);
+      setupData(conn, false);
+    });
+    peer.on('error', () => setStatus('⚠️ 相手が見つかりません'));
+  }
+
+  function attachStream(call) {
+    call.on('stream', (remoteStream) => {
+      const a = document.getElementById('remoteAudio');
+      a.srcObject = remoteStream;
+      a.play().catch(() => {});
+      setStatus('🟢 無線リンク確立！通話OK');
+    });
+  }
+
+  function setupData(conn, isHostNode) {
+    dataConns.push(conn);
+    conn.on('open', () => setStatus('🟢 無線リンク確立！通話OK'));
+    conn.on('data', (data) => {
+      if (isHostNode) {
+        dataConns.forEach(c => { if (c !== conn && c.open) c.send(data); });
+      }
       if (data.type === 'ptt') {
         const btn = document.getElementById('pttBtn'), lbl = document.getElementById('pttLabel');
         if (data.talking) { radioBeep('in'); btn.classList.add('receiving'); lbl.textContent = '📡 受信中...'; }
         else { radioBeep('out'); btn.classList.remove('receiving'); lbl.textContent = '押しながら話す'; }
       } else if (data.type === 'sig') {
         radioBeep('in');
-        setStatus(`📩 受信信号：${data.text}`);
+        setStatus(`📩 受信：${data.text}`);
         if ('speechSynthesis' in window) {
           const u = new SpeechSynthesisUtterance(data.text); u.lang = 'ja-JP'; speechSynthesis.speak(u);
         }
       }
-    };
-  }
-
-  async function createHost() {
-    try {
-      await setupPeer();
-      bindDC(pc.createDataChannel('radio'));
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      setStatus('⏳ 接続コード生成中（2秒待機）...');
-      await new Promise(r => setTimeout(r, 1500));
-      document.getElementById('sigBox').value = btoa(JSON.stringify(pc.localDescription));
-      setStatus('📋 「コードをコピー」を押して子機へ送ってください');
-    } catch (e) { setStatus('❌ マイクを許可してください'); }
-  }
-
-  async function connectClient() {
-    const raw = document.getElementById('sigBox').value.trim();
-    if (!raw) return alert('先に親機のコードを貼り付けてください！');
-    try {
-      await setupPeer();
-      pc.ondatachannel = (e) => bindDC(e.channel);
-      await pc.setRemoteDescription(JSON.parse(atob(raw)));
-      const answer = await pc.createAnswer();
-      await pc.setLocalDescription(answer);
-      setStatus('⏳ 応答コード生成中（2秒待機）...');
-      await new Promise(r => setTimeout(r, 1500));
-      document.getElementById('sigBox').value = btoa(JSON.stringify(pc.localDescription));
-      setStatus('📋 「コードをコピー」を押して親機へ送り返してください');
-    } catch (e) { setStatus('❌ コードが正しくありません'); }
-  }
-
-  async function finishHost() {
-    const raw = document.getElementById('sigBox').value.trim();
-    if (!raw || !pc) return alert('子機から送られてきた応答コードを貼り付けてください！');
-    try {
-      await pc.setRemoteDescription(JSON.parse(atob(raw)));
-      setStatus('🟢 無線リンク確立！通話できます！');
-    } catch (e) { setStatus('❌ 応答コードが正しくありません'); }
-  }
-
-  function copyCode() {
-    const box = document.getElementById('sigBox');
-    box.select();
-    navigator.clipboard.writeText(box.value);
-    setStatus('✅ コピー完了！LINE等で相手へ送ってください');
+    });
   }
 
   function startTalk(e) {
@@ -191,7 +229,7 @@
     localStream.getAudioTracks().forEach(t => t.enabled = true);
     document.getElementById('pttBtn').classList.add('talking');
     document.getElementById('pttLabel').textContent = '🔴 送信中（話して！）';
-    if (dc && dc.readyState === 'open') dc.send(JSON.stringify({ type: 'ptt', talking: true }));
+    dataConns.forEach(c => { if (c.open) c.send({ type: 'ptt', talking: true }); });
   }
 
   function stopTalk(e) {
@@ -201,15 +239,14 @@
     if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = false);
     document.getElementById('pttBtn').classList.remove('talking');
     document.getElementById('pttLabel').textContent = '押しながら話す';
-    if (dc && dc.readyState === 'open') dc.send(JSON.stringify({ type: 'ptt', talking: false }));
+    dataConns.forEach(c => { if (c.open) c.send({ type: 'ptt', talking: false }); });
   }
 
   function sendSignal(text) {
     initAudio(); radioBeep('in');
-    setStatus(`📤 送信完了：${text}`);
-    if (dc && dc.readyState === 'open') dc.send(JSON.stringify({ type: 'sig', text: text }));
+    setStatus(`📤 送信：${text}`);
+    dataConns.forEach(c => { if (c.open) c.send({ type: 'sig', text: text }); });
   }
 </script>
 </body>
 </html>
-
