@@ -5,38 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>OIDO SITE RADIO｜サイト内蔵トランシーバー</title>
 <style>
-  :root {
-    --bg: #070a07; --panel: #111711; --border: #263326;
-    --green: #4ade80; --amber: #facc15; --red: #ef4444; --blue: #38bdf8; --text: #f8fafc;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body { font-family: 'Courier New', Consolas, "Hiragino Kaku Gothic ProN", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 0.6rem; display: flex; flex-direction: column; }
-  .top-bar { display: flex; justify-content: space-between; align-items: center; background: var(--panel); border: 1px solid var(--border); padding: 0.5rem 0.7rem; border-radius: 8px; margin-bottom: 0.55rem; }
-  .brand { font-weight: bold; color: var(--green); font-size: 0.9rem; }
-  .back-link { background: #1e293b; color: #fff; text-decoration: none; padding: 0.3rem 0.6rem; border-radius: 5px; font-size: 0.75rem; font-weight: bold; border: 1px solid #475569; }
-  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.75rem; margin-bottom: 0.55rem; }
-  .label { font-size: 0.76rem; color: #94a3b8; margin-bottom: 0.3rem; }
-  .ch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.55rem; }
-  .ch-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; padding: 0.5rem; border-radius: 6px; font-weight: bold; font-size: 0.8rem; cursor: pointer; }
-  .ch-btn.active { background: #15803d; color: #fff; border-color: var(--green); }
-  .row { display: flex; gap: 0.4rem; }
-  input { flex: 1; background: #000; color: #4ade80; border: 2px solid #475569; border-radius: 6px; padding: 0.45rem; font-family: inherit; font-size: 1.3rem; font-weight: bold; text-align: center; user-select: text; }
-  .btn-conn { background: #0284c7; color: #fff; border: none; border-radius: 6px; padding: 0 1.2rem; font-weight: bold; font-size: 1rem; cursor: pointer; }
-  .status-box { background: #000; border: 2px solid #334155; border-radius: 8px; padding: 0.6rem; text-align: center; font-size: 0.86rem; color: var(--amber); margin-bottom: 0.55rem; font-weight: bold; }
-  .ptt-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
-  .ptt-btn {
-    width: 210px; height: 210px; border-radius: 50%;
-    background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
-    border: 6px solid #475569; color: #cbd5e1;
-    font-size: 1.2rem; font-weight: 900;
-    box-shadow: 0 8px 25px rgba(0,0,0,0.8);
-    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.35rem;
-    cursor: pointer; touch-action: none;
-  }
-  .ptt-btn.talking { background: radial-gradient(circle, #dc2626 0%, #7f1d1d 100%); border-color: #fca5a5; color: #fff; transform: scale(0.96); box-shadow: 0 0 35px rgba(239, 68, 68, 0.8); }
-  .ptt-btn.receiving { background: radial-gradient(circle, #16a34a 0%, #14532d 100%); border-color: #86efac; color: #fff; box-shadow: 0 0 35px rgba(74, 222, 128, 0.8); }
-  .quick-signals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; width: 100%; margin-top: 0.75rem; }
-  .sig-btn { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 0.6rem 0.2rem; border-radius: 6px; font-size: 0.76rem; font-weight: bold; cursor: pointer; }
+  :root { --bg:#070a07; --panel:#111711; --border:#263326; --green:#4ade80; --amber:#facc15; --red:#ef4444; --text:#f8fafc; }
+  * { box-sizing:border-box; margin:0; padding:0; user-select:none; -webkit-tap-highlight-color:transparent; }
+  body { font-family:'Courier New',Consolas,"Hiragino Kaku Gothic ProN",sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:.6rem; display:flex; flex-direction:column; }
+  .top-bar { display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:1px solid var(--border); padding:.5rem .7rem; border-radius:8px; margin-bottom:.55rem; }
+  .brand { font-weight:bold; color:var(--green); font-size:.9rem; }
+  .back-link { background:#1e293b; color:#fff; text-decoration:none; padding:.3rem .6rem; border-radius:5px; font-size:.75rem; font-weight:bold; border:1px solid #475569; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:.75rem; margin-bottom:.55rem; }
+  .label { font-size:.76rem; color:#94a3b8; margin-bottom:.3rem; }
+  .ch-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; margin-bottom:.55rem; }
+  .ch-btn { background:#1e293b; color:#cbd5e1; border:1px solid #475569; padding:.5rem; border-radius:6px; font-weight:bold; font-size:.8rem; cursor:pointer; }
+  .ch-btn.active { background:#15803d; color:#fff; border-color:var(--green); }
+  .row { display:flex; gap:.4rem; }
+  input[type=tel] { flex:1; min-width:0; background:#000; color:#4ade80; border:2px solid #475569; border-radius:6px; padding:.45rem; font-family:inherit; font-size:1.3rem; font-weight:bold; text-align:center; user-select:text; }
+  .btn-conn { background:#0284c7; color:#fff; border:none; border-radius:6px; padding:0 1.2rem; font-weight:bold; font-size:1rem; cursor:pointer; }
+  .status-box { background:#000; border:2px solid #334155; border-radius:8px; padding:.6rem; text-align:center; font-size:.86rem; color:var(--amber); margin-bottom:.4rem; font-weight:bold; }
+  .meter { display:flex; gap:3px; height:10px; margin-bottom:.55rem; }
+  .meter i { flex:1; background:#1e293b; border-radius:2px; transition:background .08s; }
+  .meter i.on { background:var(--green); }
+  .meter i.on.hi { background:var(--amber); }
+  .meter i.on.max { background:var(--red); }
+  .ptt-wrap { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+  .ptt-btn { width:200px; height:200px; border-radius:50%; background:radial-gradient(circle,#1e293b 0%,#0f172a 100%); border:6px solid #475569; color:#cbd5e1; font-size:1.2rem; font-weight:900; box-shadow:0 8px 25px rgba(0,0,0,.8); display:flex; flex-direction:column; justify-content:center; align-items:center; gap:.35rem; cursor:pointer; touch-action:none; }
+  .ptt-btn.talking { background:radial-gradient(circle,#dc2626 0%,#7f1d1d 100%); border-color:#fca5a5; color:#fff; transform:scale(.96); box-shadow:0 0 35px rgba(239,68,68,.8); }
+  .ptt-btn.receiving { background:radial-gradient(circle,#16a34a 0%,#14532d 100%); border-color:#86efac; color:#fff; box-shadow:0 0 35px rgba(74,222,128,.8); animation:pulse .5s infinite alternate; }
+  @keyframes pulse { to { box-shadow:0 0 50px rgba(74,222,128,1); } }
+  .quick-signals { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; width:100%; margin-top:.7rem; }
+  .sig-btn { background:#1e293b; color:#f8fafc; border:1px solid #475569; padding:.6rem .2rem; border-radius:6px; font-size:.74rem; font-weight:bold; cursor:pointer; }
+  .sig-btn:active { background:#334155; }
+  .settings { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; margin-top:.5rem; }
+  .tog { background:#1e293b; color:#94a3b8; border:1px solid #475569; padding:.4rem .2rem; border-radius:6px; font-size:.7rem; font-weight:bold; cursor:pointer; }
+  .tog.on { background:#14532d; color:#bbf7d0; border-color:var(--green); }
+  .vol { display:flex; align-items:center; gap:.5rem; margin-top:.5rem; font-size:.75rem; color:#94a3b8; }
+  .vol input { flex:1; accent-color:#4ade80; }
+  .log { font-size:.72rem; color:#94a3b8; line-height:1.5; margin-top:.5rem; min-height:4.2em; }
+  .log b { color:var(--green); font-weight:normal; }
 </style>
 </head><body>
   <div class="top-bar">
@@ -51,7 +54,6 @@
       <button class="ch-btn" onclick="selectTeam('yellow', this)">🟡 黄チーム</button>
       <button class="ch-btn" onclick="selectTeam('all', this)">📢 全員共通</button>
     </div>
-
     <div class="label">② チャンネル番号（数字4桁・同じ番号にする）</div>
     <div class="row">
       <input id="roomNum" type="tel" value="1234" maxlength="6">
@@ -60,6 +62,7 @@
   </div>
 
   <div id="statusBox" class="status-box">番号を合わせて「接続！」を押すだけ</div>
+  <div class="meter" id="meter"></div>
 
   <div class="ptt-wrap">
     <button id="pttBtn" class="ptt-btn"
@@ -70,10 +73,21 @@
     </button>
 
     <div class="quick-signals">
-      <button class="sig-btn" onclick="sendSignal('⚠️ 敵発見！')">⚠️ 敵発見！</button>
-      <button class="sig-btn" onclick="sendSignal('🆘 援護たのむ！')">🆘 援護たのむ</button>
-      <button class="sig-btn" onclick="sendSignal('💀 ヒットされた')">💀 ヒット退場</button>
+      <button class="sig-btn" onclick="sendSignal('⚠️ 敵発見！','enemy')">⚠️ 敵発見！</button>
+      <button class="sig-btn" onclick="sendSignal('🆘 援護たのむ！','help')">🆘 援護たのむ</button>
+      <button class="sig-btn" onclick="sendSignal('💀 ヒットされた','hit')">💀 ヒット退場</button>
+      <button class="sig-btn" onclick="sendSignal('✅ 了解','ok')">✅ 了解</button>
+      <button class="sig-btn" onclick="sendSignal('🏃 移動する','move')">🏃 移動する</button>
+      <button class="sig-btn" onclick="sendSignal('✋ 待機して','hold')">✋ 待機して</button>
     </div>
+
+    <div class="settings">
+      <button class="tog on" id="tgNoise" onclick="toggle('noise',this)">📻 ノイズ</button>
+      <button class="tog on" id="tgFx" onclick="toggle('fx',this)">🎚️ 無線ボイス</button>
+      <button class="tog on" id="tgVib" onclick="toggle('vib',this)">📳 振動</button>
+    </div>
+    <div class="vol">🔈 <input id="vol" type="range" min="0" max="100" value="80" oninput="setVol(this.value)"> 🔊</div>
+    <div class="log" id="log"></div>
   </div>
 
   <div id="audios"></div>
@@ -81,44 +95,158 @@
 <script>
   const myId = 'oido_' + Math.random().toString(36).slice(2, 9);
   let team = 'red', topic = '', ws = null, pingTimer = null;
-  let localStream = null, peers = {}, isTalking = false, audioCtx = null;
+  let localStream = null, peers = {}, isTalking = false;
+  const opt = { noise:true, fx:true, vib:true, vol:0.8 };
+
+  /* ========== 音声エンジン ========== */
+  let ctx = null, master = null, noiseBuf = null, staticNode = null, crackleTimer = null, rxTimeout = null;
+  const fxNodes = {};
 
   function initAudio() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (!ctx) {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      master = ctx.createGain(); master.gain.value = opt.vol; master.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
+      const d = noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ctx.state === 'suspended') ctx.resume();
     document.querySelectorAll('audio').forEach(a => a.play().catch(() => {}));
   }
 
-  function beep(type) {
+  function tone(freq, dur, vol = 0.25, type = 'sine', delay = 0) {
     initAudio();
-    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(type === 'in' ? 1200 : 850, audioCtx.currentTime);
-    g.gain.setValueAtTime(0.3, audioCtx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
-    o.connect(g); g.connect(audioCtx.destination);
-    o.start(); o.stop(audioCtx.currentTime + 0.08);
+    const t = ctx.currentTime + delay;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.02);
   }
+
+  function noiseBurst(dur, freq = 2200, q = 0.8, vol = 0.35, delay = 0) {
+    initAudio();
+    const t = ctx.currentTime + delay;
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(master);
+    s.start(t, Math.random()); s.stop(t + dur + 0.02);
+  }
+
+  // 連続ノイズ（受信中のザー音＋パチパチ）
+  function startStatic() {
+    if (!opt.noise) return;
+    initAudio(); stopStatic(true);
+    const s = ctx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = 0.6;
+    const g = ctx.createGain(); g.gain.value = 0.05;
+    s.connect(f); f.connect(g); g.connect(master); s.start();
+    staticNode = { s, g };
+    crackleTimer = setInterval(() => {
+      if (!staticNode) return;
+      const r = Math.random();
+      staticNode.g.gain.setTargetAtTime(r > 0.9 ? 0.2 : 0.03 + r * 0.05, ctx.currentTime, 0.01);
+    }, 70);
+  }
+  function stopStatic(silent) {
+    clearInterval(crackleTimer);
+    if (staticNode) { try { staticNode.s.stop(); } catch (e) {} staticNode = null; }
+  }
+
+  const SFX = {
+    pttDown() { tone(1000, 0.06, 0.25, 'square'); if (opt.noise) noiseBurst(0.09, 2500, 0.7, 0.3, 0.04); },
+    pttUp()   { if (opt.noise) noiseBurst(0.18, 2000, 0.7, 0.35); tone(1500, 0.07, 0.22, 'sine', 0.02); tone(1100, 0.09, 0.22, 'sine', 0.1); },
+    rxOpen()  { if (opt.noise) noiseBurst(0.13, 2600, 0.7, 0.4); tone(1200, 0.05, 0.15, 'square', 0.02); },
+    rxClose() { if (opt.noise) noiseBurst(0.28, 1800, 0.6, 0.45); tone(1400, 0.06, 0.2, 'sine', 0.03); tone(900, 0.1, 0.2, 'sine', 0.1); },
+    click()   { tone(700, 0.03, 0.15, 'square'); },
+    connect() { [600, 800, 1100].forEach((f, i) => tone(f, 0.1, 0.22, 'sine', i * 0.1)); noiseBurst(0.3, 2000, 0.6, 0.25, 0.3); },
+    peer()    { tone(1000, 0.08, 0.2, 'sine'); tone(1500, 0.12, 0.2, 'sine', 0.1); },
+    enemy()   { for (let i = 0; i < 3; i++) tone(1400, 0.1, 0.3, 'square', i * 0.16); },
+    help()    { [900, 1300, 900, 1300].forEach((f, i) => tone(f, 0.12, 0.3, 'sawtooth', i * 0.14)); },
+    hit()     { [900, 700, 500, 300].forEach((f, i) => tone(f, 0.14, 0.3, 'triangle', i * 0.12)); },
+    ok()      { tone(1000, 0.08, 0.25); tone(1400, 0.12, 0.25, 'sine', 0.1); },
+    move()    { tone(800, 0.07, 0.22); tone(800, 0.07, 0.22, 'sine', 0.12); },
+    hold()    { tone(1200, 0.25, 0.25, 'triangle'); },
+    err()     { tone(300, 0.25, 0.3, 'sawtooth'); }
+  };
+
+  function vibrate(p) { if (opt.vib && navigator.vibrate) navigator.vibrate(p); }
+
+  // 受信音声に無線っぽい加工（帯域制限＋軽い歪み＋コンプレッサー）
+  function makeCurve(k) {
+    const n = 256, c = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; c[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
+    return c;
+  }
+  function attachRadioFx(id, stream) {
+    initAudio();
+    if (fxNodes[id]) return;
+    const src = ctx.createMediaStreamSource(stream);
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 450;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2800;
+    const ws_ = ctx.createWaveShaper(); ws_.curve = makeCurve(8);
+    const comp = ctx.createDynamicsCompressor();
+    const g = ctx.createGain(); g.gain.value = opt.fx ? 1.6 : 0;
+    src.connect(hp); hp.connect(lp); lp.connect(ws_); ws_.connect(comp); comp.connect(g); g.connect(master);
+    fxNodes[id] = { src, g };
+  }
+  function applyFxState() {
+    Object.entries(fxNodes).forEach(([id, n]) => n.g.gain.value = opt.fx ? 1.6 : 0);
+    document.querySelectorAll('audio').forEach(a => a.volume = opt.fx ? 0 : opt.vol);
+  }
+
+  function toggle(k, el) {
+    opt[k] = !opt[k]; el.classList.toggle('on', opt[k]);
+    if (k === 'fx') applyFxState();
+    if (k === 'noise' && !opt.noise) stopStatic();
+    SFX.click();
+  }
+  function setVol(v) {
+    opt.vol = v / 100;
+    if (master) master.gain.value = opt.vol;
+    applyFxState();
+  }
+
+  /* ========== UI補助 ========== */
+  const meter = document.getElementById('meter');
+  for (let i = 0; i < 16; i++) meter.appendChild(document.createElement('i'));
+  let meterTimer = null;
+  function meterOn(on) {
+    clearInterval(meterTimer);
+    const bars = meter.children;
+    if (!on) { [...bars].forEach(b => b.className = ''); return; }
+    meterTimer = setInterval(() => {
+      const lv = Math.floor(3 + Math.random() * 13);
+      [...bars].forEach((b, i) => b.className = i < lv ? 'on' + (i > 12 ? ' max' : i > 8 ? ' hi' : '') : '');
+    }, 90);
+  }
+  function addLog(t) {
+    const el = document.getElementById('log');
+    const d = new Date(), hm = d.toTimeString().slice(0, 8);
+    el.innerHTML = `<b>${hm}</b> ${t}<br>` + el.innerHTML.split('<br>').slice(0, 3).join('<br>');
+  }
+  function setStatus(m) { document.getElementById('statusBox').textContent = m; }
 
   function selectTeam(t, el) {
     team = t;
     document.querySelectorAll('.ch-btn').forEach(b => b.classList.remove('active'));
     el.classList.add('active');
+    initAudio(); SFX.click();
     setStatus('チーム変更：「接続！」を押してください');
   }
 
-  function setStatus(m) { document.getElementById('statusBox').textContent = m; }
-
-  // 外部ライブラリ不要の純粋JS MQTTパケット生成
+  /* ========== MQTT（外部ライブラリ不要） ========== */
   function encLen(n) {
     const out = [];
     do { let b = n % 128; n = Math.floor(n / 128); if (n > 0) b |= 128; out.push(b); } while (n > 0);
     return out;
   }
-  function strBytes(s) {
-    const b = new TextEncoder().encode(s);
-    return [b.length >> 8, b.length & 255, ...b];
-  }
+  function strBytes(s) { const b = new TextEncoder().encode(s); return [b.length >> 8, b.length & 255, ...b]; }
   function pktConnect(id) {
     const vh = [0, 4, 77, 81, 84, 84, 4, 2, 0, 60], pl = strBytes(id);
     return new Uint8Array([0x10, ...encLen(vh.length + pl.length), ...vh, ...pl]);
@@ -135,22 +263,27 @@
     if (ws && ws.readyState === 1) ws.send(pktPub(topic, { from: myId, ...obj }));
   }
 
+  function closePeer(id) {
+    if (peers[id]) { try { peers[id].close(); } catch (e) {} delete peers[id]; }
+    if (fxNodes[id]) { try { fxNodes[id].src.disconnect(); fxNodes[id].g.disconnect(); } catch (e) {} delete fxNodes[id]; }
+    const a = document.getElementById('aud_' + id); if (a) a.remove();
+  }
+
   async function startRadio() {
     initAudio();
     const num = document.getElementById('roomNum').value.trim().replace(/[^0-9]/g, '');
-    if (!num) return alert('数字を入れてください');
+    if (!num) { SFX.err(); return alert('数字を入れてください'); }
     topic = `oido/cqb/${num}/${team}`;
 
-    try {
-      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-      localStream.getAudioTracks().forEach(t => t.enabled = false);
-    } catch (e) {
-      return setStatus('❌ マイクを許可してください');
+    if (!localStream) {
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: false });
+        localStream.getAudioTracks().forEach(t => t.enabled = false);
+      } catch (e) { SFX.err(); return setStatus('❌ マイクを許可してください'); }
     }
 
-    if (ws) ws.close();
-    Object.values(peers).forEach(p => p.close());
-    peers = {};
+    if (ws) { ws.onclose = null; ws.close(); }
+    Object.keys(peers).forEach(closePeer);
     clearInterval(pingTimer);
 
     setStatus('無線チャンネル接続中...');
@@ -164,12 +297,11 @@
         if (ws.readyState === 1) {
           ws.send(pktSub(topic));
           setStatus(`🟢 待機中（${num}ch）相手を呼んでいます...`);
+          SFX.connect(); vibrate(80); addLog(`📡 ${num}ch に接続`);
           sendSignalMsg({ type: 'join' });
         }
       }, 300);
-      pingTimer = setInterval(() => {
-        if (ws.readyState === 1) ws.send(new Uint8Array([0xc0, 0x00]));
-      }, 25000);
+      pingTimer = setInterval(() => { if (ws.readyState === 1) ws.send(new Uint8Array([0xc0, 0x00])); }, 25000);
     };
 
     ws.onmessage = async (ev) => {
@@ -187,7 +319,8 @@
       } catch (e) {}
     };
 
-    ws.onerror = () => setStatus('⚠️ 通信エラー：もう一度「接続！」');
+    ws.onerror = () => { SFX.err(); setStatus('⚠️ 通信エラー：もう一度「接続！」'); };
+    ws.onclose = () => setStatus('🔌 切断されました：「接続！」で再接続');
   }
 
   function createPC(remoteId) {
@@ -196,32 +329,53 @@
     const pc = new RTCPeerConnection({ iceServers: [{ urls: ice1 }] });
     peers[remoteId] = pc;
     localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
-    pc.onicecandidate = (e) => {
-      if (e.candidate) sendSignalMsg({ type: 'ice', to: remoteId, cand: e.candidate });
+    pc.onicecandidate = (e) => { if (e.candidate) sendSignalMsg({ type: 'ice', to: remoteId, cand: e.candidate }); };
+    pc.onconnectionstatechange = () => {
+      if (['failed', 'closed', 'disconnected'].includes(pc.connectionState) && peers[remoteId] === pc) {
+        closePeer(remoteId);
+        setStatus(`🟡 無線リンク切断（残り${Object.keys(peers).length}台）`);
+      }
     };
     pc.ontrack = (e) => {
       let a = document.getElementById('aud_' + remoteId);
       if (!a) {
         a = document.createElement('audio');
-        a.id = 'aud_' + remoteId;
-        a.autoplay = true;
-        a.playsInline = true;
+        a.id = 'aud_' + remoteId; a.autoplay = true; a.playsInline = true;
         document.getElementById('audios').appendChild(a);
       }
       a.srcObject = e.streams[0];
+      a.volume = opt.fx ? 0 : opt.vol;
       a.play().catch(() => {});
+      attachRadioFx(remoteId, e.streams[0]);
+      SFX.peer(); vibrate([40, 40, 40]);
       setStatus(`🟢 無線リンク確立！（${Object.keys(peers).length}台接続中）`);
+      addLog('🔗 仲間と接続');
     };
     return pc;
   }
 
+  function rxState(on) {
+    const btn = document.getElementById('pttBtn'), lbl = document.getElementById('pttLabel');
+    clearTimeout(rxTimeout);
+    if (on) {
+      SFX.rxOpen(); startStatic(); meterOn(true); vibrate(30);
+      btn.classList.add('receiving'); lbl.textContent = '📡 受信中...';
+      rxTimeout = setTimeout(() => rxState(false), 60000);
+    } else {
+      stopStatic(); SFX.rxClose(); meterOn(false);
+      btn.classList.remove('receiving'); lbl.textContent = '押しながら話す';
+    }
+  }
+
   async function handleMsg(msg) {
     if (msg.type === 'join') {
+      closePeer(msg.from);
       const pc = createPC(msg.from);
       const offer = await pc.createOffer();
       await pc.setLocalDescription(offer);
       sendSignalMsg({ type: 'offer', to: msg.from, sdp: pc.localDescription });
     } else if (msg.type === 'offer') {
+      closePeer(msg.from);
       const pc = createPC(msg.from);
       await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
       const ans = await pc.createAnswer();
@@ -234,23 +388,28 @@
       const pc = peers[msg.from];
       if (pc) await pc.addIceCandidate(new RTCIceCandidate(msg.cand)).catch(() => {});
     } else if (msg.type === 'ptt') {
-      const btn = document.getElementById('pttBtn'), lbl = document.getElementById('pttLabel');
-      if (msg.talking) { beep('in'); btn.classList.add('receiving'); lbl.textContent = '📡 受信中...'; }
-      else { beep('out'); btn.classList.remove('receiving'); lbl.textContent = '押しながら話す'; }
+      if (isTalking) return;
+      rxState(!!msg.talking);
     } else if (msg.type === 'sig') {
-      beep('in');
+      (SFX[msg.kind] || SFX.peer)();
+      vibrate(msg.kind === 'help' || msg.kind === 'enemy' ? [120, 60, 120, 60, 120] : [80]);
       setStatus(`📩 受信：${msg.text}`);
+      addLog(`📩 ${msg.text}`);
       if ('speechSynthesis' in window) {
-        const u = new SpeechSynthesisUtterance(msg.text); u.lang = 'ja-JP'; speechSynthesis.speak(u);
+        const u = new SpeechSynthesisUtterance(msg.text.replace(/[^\u3000-\u9fff\uff00-\uffefA-Za-z0-9！？、。 ]/g, ''));
+        u.lang = 'ja-JP'; u.volume = opt.vol; setTimeout(() => speechSynthesis.speak(u), 450);
       }
     }
   }
 
+  /* ========== 送信 ========== */
   function startTalk(e) {
     if (e) e.preventDefault();
     initAudio();
-    if (!localStream || isTalking) return;
-    isTalking = true; beep('in');
+    if (!localStream) { SFX.err(); return setStatus('⚠️ 先に「接続！」を押してください'); }
+    if (isTalking) return;
+    isTalking = true;
+    SFX.pttDown(); vibrate(25); meterOn(true);
     localStream.getAudioTracks().forEach(t => t.enabled = true);
     document.getElementById('pttBtn').classList.add('talking');
     document.getElementById('pttLabel').textContent = '🔴 送信中（話して！）';
@@ -260,19 +419,23 @@
   function stopTalk(e) {
     if (e) e.preventDefault();
     if (!isTalking) return;
-    isTalking = false; beep('out');
+    isTalking = false;
+    SFX.pttUp(); vibrate(15); meterOn(false);
     if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = false);
     document.getElementById('pttBtn').classList.remove('talking');
     document.getElementById('pttLabel').textContent = '押しながら話す';
     sendSignalMsg({ type: 'ptt', talking: false });
   }
 
-  function sendSignal(text) {
-    initAudio(); beep('in');
-    setStatus(`📤 送信：${text}`);
-    sendSignalMsg({ type: 'sig', text: text });
+  function sendSignal(text, kind) {
+    initAudio(); (SFX[kind] || SFX.click)(); vibrate(50);
+    setStatus(`📤 送信：${text}`); addLog(`📤 ${text}`);
+    sendSignalMsg({ type: 'sig', text, kind });
   }
+
+  // PC用：スペースキー長押しで送信
+  document.addEventListener('keydown', e => { if (e.code === 'Space' && !e.repeat && e.target.tagName !== 'INPUT') { e.preventDefault(); startTalk(); } });
+  document.addEventListener('keyup', e => { if (e.code === 'Space') { e.preventDefault(); stopTalk(); } });
 </script>
 </body>
 </html>
-
