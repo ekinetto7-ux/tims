@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>OIDO TACTICAL OS v5.0｜5人CQB＆無線実戦端末</title>
+<title>OIDO TACTICAL OS v6.0｜完全版実戦端末</title>
 <style>
   :root {
     --bg: #070a07; --panel: #111711; --border: #263326;
@@ -38,6 +38,7 @@
   .timer-display.warning { color: var(--red); }
   .timer-display.prep-color { color: var(--amber); }
 
+  .custom-bar { display: grid; grid-template-columns: 1fr 1fr auto; gap: 0.35rem; margin-bottom: 0.4rem; align-items: center; }
   .preset-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.3rem; margin-bottom: 0.4rem; }
   .btn-preset { background: #1e293b; color: var(--text); border: 1px solid #334155; padding: 0.38rem 0.1rem; border-radius: 6px; font-weight: bold; font-size: 0.76rem; }
   .btn-preset.active { background: #0f766e; border-color: var(--green); }
@@ -82,11 +83,14 @@
   .modal li { margin-bottom: 0.25rem; }
   .stage-card { background: #0a0f0a; border: 1px solid #334155; border-radius: 6px; padding: 0.55rem; margin-bottom: 0.45rem; font-size: 0.8rem; line-height: 1.45; }
   .stage-card strong { color: var(--amber); }
-  textarea, input[type="text"] { width: 100%; background: #0a0f0a; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 0.45rem; font-family: inherit; font-size: 0.88rem; margin-bottom: 0.45rem; user-select: text; }
+  textarea, input[type="text"], input[type="number"] { width: 100%; background: #0a0f0a; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 0.45rem; font-family: inherit; font-size: 0.88rem; margin-bottom: 0.45rem; user-select: text; }
   .team-result { background: #0a0f0a; border: 1px solid #334155; border-radius: 6px; padding: 0.55rem; margin-top: 0.45rem; font-size: 0.85rem; line-height: 1.5; }
 </style>
-</head><body>
-      <div class="top-controls">
+</head>
+<body>
+  <div class="top-bar">
+    <span class="brand-title">OIDO OS v6</span>
+    <div class="top-controls">
       <button class="mini-btn battle-btn" onclick="openModal('battleModal')">⚔️ 進行表</button>
       <button class="mini-btn team-btn" onclick="openModal('teamModal')">🎲 5人編成</button>
       <button class="mini-btn rule-btn" onclick="openModal('ruleModal')">📜 23か条</button>
@@ -97,14 +101,12 @@
     </div>
   </div>
 
-  <!-- 戦績スコアボード -->
   <div class="score-bar">
-    <div class="score-item" style="color:#fca5a5;">🔴 赤<span id="winRed">0</span>勝</div>
-    <div class="score-item" style="color:#fef08a;">🟡 黄<span id="winYellow">0</span>勝</div>
+    <div class="score-item" style="color:#fca5a5;">🔴 赤チーム<span id="winRed">0</span>勝</div>
+    <div class="score-item" style="color:#fef08a;">🟡 黄チーム<span id="winYellow">0</span>勝</div>
     <button class="mini-btn" onclick="resetWins()">戦績0</button>
   </div>
 
-  <!-- 6モードタブ -->
   <div class="mode-tabs">
     <div class="mode-tab active" onclick="switchMode('flag', this)">🚩<br>フラッグ</div>
     <div class="mode-tab" onclick="switchMode('respawn', this)">🔄<br>復活戦</div>
@@ -119,6 +121,12 @@
     <div id="timerDisplay" class="timer-display">04:00</div>
   </div>
 
+  <div class="custom-bar" id="customBar">
+    <input type="text" id="teamAInput" value="🔴 赤チーム" onchange="updateTeamNames()" style="margin:0; padding:0.35rem; font-size:0.8rem; border-color:#ef4444;">
+    <input type="text" id="teamBInput" value="🟡 黄チーム" onchange="updateTeamNames()" style="margin:0; padding:0.35rem; font-size:0.8rem; border-color:#eab308;">
+    <button class="mini-btn" onclick="openTimeModal()" style="padding:0.45rem 0.6rem; background:#0f766e; color:#fff;">⏱ 時間手入力</button>
+  </div>
+
   <div class="preset-row" id="presetRow">
     <button class="btn-preset" onclick="setGameTime(3, this)">3分</button>
     <button class="btn-preset active" onclick="setGameTime(4, this)">4分(CQB)</button>
@@ -128,30 +136,27 @@
   </div>
 
   <div class="control-row" id="mainControls">
-    <button class="btn-start" onclick="startSequence()">▶ 10秒後スタート</button>
+    <button class="btn-start" id="startBtn" onclick="startSequence()">▶ 10秒後スタート</button>
     <button class="btn-pause" onclick="pauseTimer()">⏸ 停止</button>
     <button class="btn-reset" onclick="resetAll()">↺ リセット</button>
   </div>
 
-  <!-- ① フラッグ戦 -->
   <div id="panel-flag" class="mode-panel active">
     <div class="rule-box"><strong>【CQBフラッグ・司令官戦】</strong><br>2対2＋司令官1人（または2対3 VIP戦）用。中央・防衛陣地の端末ボタンを押したチームの勝ち！</div>
     <div class="team-grid">
-      <button class="btn-red" onclick="finishGame('🔴 赤チーム 勝利！', true, '赤チームの勝利です！', 'red')">🔴 赤チーム<br>フラッグ奪取・勝利</button>
-      <button class="btn-yellow" onclick="finishGame('🟡 黄チーム 勝利！', true, '黄色チームの勝利です！', 'yellow')">🟡 黄チーム<br>フラッグ奪取・勝利</button>
+      <button class="btn-red" onclick="finishGame(teamAName + ' 勝利！', true, teamAName + 'の勝利です！', 'red')">🔴 赤チーム<br>フラッグ奪取・勝利</button>
+      <button class="btn-yellow" onclick="finishGame(teamBName + ' 勝利！', true, teamBName + 'の勝利です！', 'yellow')">🟡 黄チーム<br>フラッグ奪取・勝利</button>
     </div>
   </div>
 
-  <!-- ② 復活カウンター戦 -->
   <div id="panel-respawn" class="mode-panel">
     <div class="rule-box"><strong>【無限復活・ハンター戦】</strong><br>ヒットされたら自陣に戻ってタップ！1対4ハンター戦の鬼の復活カウントにも使えます。</div>
     <div class="team-grid">
-      <div class="stat-box red-border"><div style="color:#fca5a5; font-size:0.8rem; font-weight:bold;">🔴 赤 復活</div><div id="redCount" class="stat-num">0</div><button class="btn-red btn-sm" onclick="addRespawn('red')">＋1 復活</button></div>
-      <div class="stat-box yellow-border"><div style="color:#fef08a; font-size:0.8rem; font-weight:bold;">🟡 黄 復活</div><div id="yellowCount" class="stat-num">0</div><button class="btn-yellow btn-sm" onclick="addRespawn('yellow')">＋1 復活</button></div>
+      <div class="stat-box red-border"><div style="color:#fca5a5; font-size:0.8rem; font-weight:bold;">🔴 赤チーム 復活</div><div id="redCount" class="stat-num">0</div><button class="btn-red btn-sm" onclick="addRespawn('red')">＋1 復活</button></div>
+      <div class="stat-box yellow-border"><div style="color:#fef08a; font-size:0.8rem; font-weight:bold;">🟡 黄チーム 復活</div><div id="yellowCount" class="stat-num">0</div><button class="btn-yellow btn-sm" onclick="addRespawn('yellow')">＋1 復活</button></div>
     </div>
   </div>
 
-  <!-- ③ 爆弾解除モード -->
   <div id="panel-bomb" class="mode-panel">
     <div class="rule-box"><strong>【時限爆弾解除（C4・3対2最終戦）】</strong><br>攻撃側は「爆弾設置」を押し45秒守り切れば勝ち。防衛側は無線で連携し4桁コードを打ち込め！</div>
     <div id="bombPlantArea"><button class="btn-red btn-full" onclick="plantBomb()">💣 爆弾を設置する（起爆まで45秒）</button></div>
@@ -170,17 +175,15 @@
     </div>
   </div>
 
-  <!-- ④ 陣地占領モード -->
   <div id="panel-dom" class="mode-panel">
     <div class="rule-box"><strong>【陣地占領（ドミネーション）】</strong><br>中央拠点をタッチして占領！終了時に合計占領秒数が多いチームの勝ち。</div>
     <div id="domOwner" style="text-align:center; font-size:0.88rem; font-weight:bold; color:var(--amber); margin-bottom:0.45rem;">現在の拠点支配：中立（なし）</div>
     <div class="team-grid">
-      <div class="stat-box red-border"><div style="color:#fca5a5; font-size:0.8rem; font-weight:bold;">🔴 赤 占領</div><div id="redDomSec" class="stat-num">0秒</div><button class="btn-red btn-sm" onclick="capturePoint('red')">🔴 赤が占領</button></div>
-      <div class="stat-box yellow-border"><div style="color:#fef08a; font-size:0.8rem; font-weight:bold;">🟡 黄 占領</div><div id="yellowDomSec" class="stat-num">0秒</div><button class="btn-yellow btn-sm" onclick="capturePoint('yellow')">🟡 黄が占領</button></div>
+      <div class="stat-box red-border"><div style="color:#fca5a5; font-size:0.8rem; font-weight:bold;">🔴 赤チーム 占領</div><div id="redDomSec" class="stat-num">0秒</div><button class="btn-red btn-sm" onclick="capturePoint('red')">🔴 赤チーム 占領</button></div>
+      <div class="stat-box yellow-border"><div style="color:#fef08a; font-size:0.8rem; font-weight:bold;">🟡 黄チーム 占領</div><div id="yellowDomSec" class="stat-num">0秒</div><button class="btn-yellow btn-sm" onclick="capturePoint('yellow')">🟡 黄チーム 占領</button></div>
     </div>
   </div>
 
-  <!-- ⑤ 的当てタイムアタック -->
   <div id="panel-target" class="mode-panel">
     <div class="rule-box"><strong>【ターゲット・ハント（5人個人戦）】</strong>庭の的を全部撃ち落とすまでのタイムを競う個人戦！</div>
     <input type="text" id="runnerName" placeholder="挑戦者の名前を入力（例：たろう）">
@@ -191,7 +194,6 @@
     <ul id="taRankList" class="rank-list"></ul>
   </div>
 
-  <!-- ⑥ 特殊指令ルーレット -->
   <div id="panel-roulette" class="mode-panel">
     <div class="rule-box"><strong>【CQB特殊指令ミッション】</strong>次の試合の縛りルールをランダム抽選！</div>
     <div class="mission-card">
@@ -202,6 +204,21 @@
   </div>
 
   <button class="btn-horn" onclick="emergencyStop()">🚨 緊急ストップ（ストップホーン）</button>
+  <!-- ⏱ 自由時間入力モーダル -->
+  <div id="timeModal" class="modal">
+    <div class="modal-content">
+      <h2>⏱ 試合時間・準備カウントの自由入力</h2>
+      <p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:0.4rem;">試合時間（分 と 秒）：</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.6rem;">
+        <div><label style="font-size:0.75rem;">分</label><input type="number" id="customMin" value="4" min="0" max="60"></div>
+        <div><label style="font-size:0.75rem;">秒</label><input type="number" id="customSec" value="0" min="0" max="59"></div>
+      </div>
+      <p style="font-size:0.8rem; color:#cbd5e1; margin-bottom:0.4rem;">スタート前の準備時間（秒）：</p>
+      <input type="number" id="customPrep" value="10" min="0" max="60">
+      <button class="btn-start btn-full" onclick="applyCustomTime()">✅ この時間でセットする</button>
+      <button class="btn-reset btn-full" style="margin-top:0.5rem;" onclick="closeModal('timeModal')">✖ キャンセル</button>
+    </div>
+  </div>
 
   <!-- ⚔️ 5人専用・全6戦バトル進行表モーダル -->
   <div id="battleModal" class="modal">
@@ -230,6 +247,7 @@
       <button class="btn-reset btn-full" onclick="closeModal('battleModal')">✖ 閉じる</button>
     </div>
   </div>
+
   <!-- 🎲 5人専用・自動役職＆無線ドラフトモーダル -->
   <div id="teamModal" class="modal">
     <div class="modal-content">
@@ -288,10 +306,11 @@
       <button class="btn-reset btn-full" style="margin-top:0.7rem;" onclick="closeModal('ruleModal')">✖ 閉じる</button>
     </div>
   </div>
-
 <script>
-  let currentMode = 'flag', selectedMinutes = 4, remainingSeconds = 240, prepSeconds = 10, state = 'idle';
+  let currentMode = 'flag', customTotalSeconds = 240, customPrepSeconds = 10;
+  let remainingSeconds = 240, prepSeconds = 10, state = 'idle';
   let timerInterval = null, voiceEnabled = true;
+  let teamAName = '🔴 赤チーム', teamBName = '🟡 黄チーム';
   let wins = { red: 0, yellow: 0 }, counts = { red: 0, yellow: 0 }, domTimes = { red: 0, yellow: 0 }, domHolder = null;
   let bombActive = false, bombSeconds = 45, targetPin = '7391', currentPin = '';
   let taInterval = null, taStartTime = 0, taRecords = [];
@@ -313,9 +332,43 @@
   }
   function openModal(id) { document.getElementById(id).style.display = 'block'; }
   function closeModal(id) { window.speechSynthesis.cancel(); document.getElementById(id).style.display = 'none'; }
+  function openTimeModal() { if (state !== 'battle' && state !== 'prep') openModal('timeModal'); }
+
+  function updateTeamNames() {
+    teamAName = document.getElementById('teamAInput').value.trim() || '🔴 赤チーム';
+    teamBName = document.getElementById('teamBInput').value.trim() || '🟡 黄チーム';
+    document.querySelector('#panel-flag .btn-red').innerHTML = `${teamAName}<br>フラッグ奪取・勝利`;
+    document.querySelector('#panel-flag .btn-yellow').innerHTML = `${teamBName}<br>フラッグ奪取・勝利`;
+    document.querySelector('#panel-respawn .red-border div').textContent = `${teamAName} 復活`;
+    document.querySelector('#panel-respawn .yellow-border div').textContent = `${teamBName} 復活`;
+    document.querySelector('#panel-dom .red-border div').textContent = `${teamAName} 占領`;
+    document.querySelector('#panel-dom .yellow-border div').textContent = `${teamBName} 占領`;
+    document.querySelector('#panel-dom .btn-red').textContent = `${teamAName} 占領`;
+    document.querySelector('#panel-dom .btn-yellow').textContent = `${teamBName} 占領`;
+    document.getElementById('winRed').parentElement.innerHTML = `${teamAName}<span id="winRed">${wins.red}</span>勝`;
+    document.getElementById('winYellow').parentElement.innerHTML = `${teamBName}<span id="winYellow">${wins.yellow}</span>勝`;
+  }
+
+  function applyCustomTime() {
+    const m = Math.max(0, parseInt(document.getElementById('customMin').value) || 0);
+    const s = Math.min(59, Math.max(0, parseInt(document.getElementById('customSec').value) || 0));
+    const p = Math.max(0, parseInt(document.getElementById('customPrep').value) || 0);
+    customTotalSeconds = (m * 60) + s;
+    if (customTotalSeconds <= 0) customTotalSeconds = 60;
+    customPrepSeconds = p;
+    remainingSeconds = customTotalSeconds;
+    state = 'idle';
+    document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
+    document.getElementById('startBtn').textContent = `▶ ${customPrepSeconds}秒後スタート`;
+    closeModal('timeModal');
+    updateDisplay();
+    speak(`${m}分${s > 0 ? s + '秒' : ''}、準備時間${p}秒にセットしました`);
+  }
+
   function readBriefing() {
     speak('CQB安全確認です。フィールド内ではゴーグルを絶対に外さないこと。倉庫に入る前はマガジンを抜き安全装置をかけること。単発限定、ダッシュ禁止、ブラインドファイア禁止です。ヒットされたら無線もオフにして倉庫へ戻ってください！');
   }
+
   function makeFiveDraft() {
     const raw = document.getElementById('memberInput').value.trim();
     if (!raw) return alert('5人の名前を入力してください！');
@@ -328,8 +381,8 @@
     const p = (i) => list[i] || '（空き枠）';
     const html = `
       <strong>【1〜2戦目：司令官システム戦】</strong><br>
-      🔴 赤チーム：${p(0)}（📡無線・前線） ／ ${p(1)}<br>
-      🟡 黄チーム：${p(2)} ／ ${p(3)}<br>
+      ${teamAName}：${p(0)}（📡無線・前線） ／ ${p(1)}<br>
+      ${teamBName}：${p(2)} ／ ${p(3)}<br>
       🎧 司令官（倉庫ナビ）：<strong>${p(4)}（📡無線）</strong><br><br>
       <strong>【3〜4戦目：VIP護衛戦】</strong><br>
       ⚔️ 攻撃（2人）：${p(1)} ／ ${p(3)}<br>
@@ -355,9 +408,7 @@
     wins = { red: 0, yellow: 0 };
     document.getElementById('winRed').textContent = '0';
     document.getElementById('winYellow').textContent = '0';
-  }
-
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   function playTone(freq, duration, type = 'sawtooth', vol = 0.6) {
     if (audioCtx.state === 'suspended') audioCtx.resume();
     const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
@@ -380,6 +431,7 @@
     const isTA = (mode === 'target');
     document.getElementById('presetRow').style.display = isTA ? 'none' : 'grid';
     document.getElementById('mainControls').style.display = isTA ? 'none' : 'grid';
+    document.getElementById('customBar').style.display = isTA ? 'none' : 'grid';
     resetAll();
   }
 
@@ -406,7 +458,9 @@
 
   function setGameTime(mins, btn) {
     if (state === 'battle' || state === 'prep') return;
-    selectedMinutes = mins; remainingSeconds = mins * 60; state = 'idle';
+    customTotalSeconds = mins * 60;
+    remainingSeconds = customTotalSeconds;
+    state = 'idle';
     document.querySelectorAll('.btn-preset').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     updateDisplay();
@@ -417,10 +471,16 @@
     if (audioCtx.state === 'suspended') audioCtx.resume();
     if (state === 'battle' || state === 'prep') return;
     if (state === 'paused') { state = 'battle'; speak('ゲーム再開！'); runLoop(); return; }
-    if (remainingSeconds <= 0) remainingSeconds = selectedMinutes * 60;
-    prepSeconds = 10; state = 'prep';
-    playTone(880, 0.2, 'sine', 0.6);
-    speak('10秒後にゲームを開始します。陣地へ移動してください');
+    if (remainingSeconds <= 0) remainingSeconds = customTotalSeconds;
+    prepSeconds = customPrepSeconds;
+    if (prepSeconds === 0) {
+      state = 'battle';
+      playStartHorn();
+    } else {
+      state = 'prep';
+      playTone(880, 0.2, 'sine', 0.6);
+      speak(`${prepSeconds}秒後にゲームを開始します`);
+    }
     updateDisplay();
     runLoop();
   }
@@ -456,12 +516,12 @@
 
   function judgeTimeUp() {
     if (currentMode === 'respawn') {
-      if (counts.red < counts.yellow) finishGame(`🏆 赤チーム勝利！（復活 ${counts.red}回）`, true, 'タイムアップ！赤チームの勝利です！', 'red');
-      else if (counts.yellow < counts.red) finishGame(`🏆 黄チーム勝利！（復活 ${counts.yellow}回）`, true, 'タイムアップ！黄色チームの勝利です！', 'yellow');
+      if (counts.red < counts.yellow) finishGame(`🏆 ${teamAName}勝利！（復活 ${counts.red}回）`, true, `タイムアップ！${teamAName}の勝利です！`, 'red');
+      else if (counts.yellow < counts.red) finishGame(`🏆 ${teamBName}勝利！（復活 ${counts.yellow}回）`, true, `タイムアップ！${teamBName}の勝利です！`, 'yellow');
       else finishGame('🤝 同点引き分け！', false, 'タイムアップ！同点引き分けです！');
     } else if (currentMode === 'dom') {
-      if (domTimes.red > domTimes.yellow) finishGame(`🏆 赤チーム占領勝利！（${domTimes.red}秒）`, true, 'タイムアップ！赤チームの勝利です！', 'red');
-      else if (domTimes.yellow > domTimes.red) finishGame(`🏆 黄チーム占領勝利！（${domTimes.yellow}秒）`, true, 'タイムアップ！黄色チームの勝利です！', 'yellow');
+      if (domTimes.red > domTimes.yellow) finishGame(`🏆 ${teamAName}占領勝利！（${domTimes.red}秒）`, true, `タイムアップ！${teamAName}の勝利です！`, 'red');
+      else if (domTimes.yellow > domTimes.red) finishGame(`🏆 ${teamBName}占領勝利！（${domTimes.yellow}秒）`, true, `タイムアップ！${teamBName}の勝利です！`, 'yellow');
       else finishGame('🤝 占領時間引き分け！', false, 'タイムアップ！引き分けです！');
     } else if (currentMode === 'bomb') {
       finishGame('🛡️ 時間切れ！防衛チームの勝利！', true, 'タイムアップ！防衛チームの勝利です！');
@@ -498,7 +558,7 @@
     clearInterval(taInterval);
     taInterval = null;
     state = 'idle';
-    remainingSeconds = selectedMinutes * 60;
+    remainingSeconds = customTotalSeconds;
     counts = { red: 0, yellow: 0 };
     domTimes = { red: 0, yellow: 0 };
     domHolder = null;
@@ -522,7 +582,7 @@
   }
 
   function plantBomb() {
-    if (state !== 'battle') return alert('先に「▶ 10秒後スタート」で試合を開始してください！');
+    if (state !== 'battle') return alert('先にスタートボタンで試合を開始してください！');
     bombActive = true; bombSeconds = 45;
     targetPin = Math.floor(1000 + Math.random() * 9000).toString();
     currentPin = '';
@@ -559,7 +619,12 @@
     }
   }
 
-  function capturePoint(team) {    playEndBuzzer();
+  function capturePoint(team) {
+    if (state !== 'battle') return alert('先にスタートボタンで試合を開始してください！');
+    if (domHolder === team) return;
+    domHolder = team;
+    const name = team === 'red' ? teamAName : teamBName;
+    playEndBuzzer();
     setTimeout(() => speak('緊急ストップ！全員その場で銃を下ろしてください！'), 400);
     updateDisplay();
   }
