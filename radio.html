@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>OIDO TACTICAL RADIO｜スマホ無線機（PTT）</title>
+<script src="https://unpkg.com"></script>
+<style>
+  :root {
+    --bg: #070a07; --panel: #111711; --border: #263326;
+    --green: #4ade80; --amber: #facc15; --red: #ef4444; --blue: #38bdf8; --text: #f8fafc;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body { font-family: 'Courier New', Consolas, "Hiragino Kaku Gothic ProN", sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; padding: 0.6rem; display: flex; flex-direction: column; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; background: var(--panel); border: 1px solid var(--border); padding: 0.5rem 0.7rem; border-radius: 8px; margin-bottom: 0.6rem; }
+  .brand { font-weight: bold; color: var(--green); font-size: 0.9rem; }
+  .back-link { background: #1e293b; color: #fff; text-decoration: none; padding: 0.3rem 0.6rem; border-radius: 5px; font-size: 0.75rem; font-weight: bold; border: 1px solid #475569; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; margin-bottom: 0.6rem; }
+  .label { font-size: 0.78rem; color: #94a3b8; margin-bottom: 0.3rem; }
+  .row { display: flex; gap: 0.4rem; margin-bottom: 0.5rem; }
+  input { flex: 1; background: #000; color: #fff; border: 1px solid #475569; border-radius: 6px; padding: 0.55rem; font-family: inherit; font-size: 1rem; user-select: text; }
+  .btn-conn { background: #0284c7; color: #fff; border: none; border-radius: 6px; padding: 0 1rem; font-weight: bold; font-size: 0.9rem; cursor: pointer; }
+  .ch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; margin-bottom: 0.5rem; }
+  .ch-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #475569; padding: 0.5rem; border-radius: 6px; font-weight: bold; font-size: 0.82rem; cursor: pointer; }
+  .ch-btn.active { background: #15803d; color: #fff; border-color: var(--green); }
+  .status-box { background: #000; border: 2px solid #334155; border-radius: 8px; padding: 0.6rem; text-align: center; font-size: 0.85rem; color: var(--amber); margin-bottom: 0.6rem; }
+  .ptt-wrap { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+  .ptt-btn {
+    width: 210px; height: 210px; border-radius: 50%;
+    background: radial-gradient(circle, #1e293b 0%, #0f172a 100%);
+    border: 6px solid #475569; color: #cbd5e1;
+    font-size: 1.25rem; font-weight: 900; letter-spacing: 0.05em;
+    box-shadow: 0 8px 25px rgba(0,0,0,0.8);
+    display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.4rem;
+    cursor: pointer; touch-action: none;
+  }
+  .ptt-btn.talking {
+    background: radial-gradient(circle, #dc2626 0%, #7f1d1d 100%);
+    border-color: #fca5a5; color: #fff;
+    box-shadow: 0 0 35px rgba(239, 68, 68, 0.8);
+    transform: scale(0.96);
+  }
+  .ptt-btn.receiving {
+    background: radial-gradient(circle, #16a34a 0%, #14532d 100%);
+    border-color: #86efac; color: #fff;
+    box-shadow: 0 0 35px rgba(74, 222, 128, 0.8);
+  }
+  .quick-signals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.4rem; width: 100%; margin-top: 0.8rem; }
+  .sig-btn { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 0.65rem 0.2rem; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
+  .sig-btn:active { background: #ca8a04; }
+</style>
+</head><body>
+  <div class="top-bar">
+    <span class="brand">📡 OIDO RADIO (PTT)</span>
+    <a class="back-link" href="index.html">← バトル端末へ</a>
+  </div>
+
+  <div class="card">
+    <div class="label">① チームチャンネル（同じチームの人は同じ色を選択）</div>
+    <div class="ch-grid">
+      <button class="ch-btn active" onclick="selectTeam('red', this)">🔴 赤チーム</button>
+      <button class="ch-btn" onclick="selectTeam('yellow', this)">🟡 黄チーム</button>
+      <button class="ch-btn" onclick="selectTeam('all', this)">📢 全員共通</button>
+    </div>
+
+    <div class="label">② 合言葉（半角英数字・例：oido99）</div>
+    <div class="row">
+      <input id="roomPass" type="text" value="oido2026" placeholder="半角英数字の合言葉">
+      <button class="btn-conn" onclick="connectRadio()">通信開始</button>
+    </div>
+  </div>
+
+  <div id="statusBox" class="status-box">「通信開始」を押してマイクを許可してください</div>
+
+  <div class="ptt-wrap">
+    <button id="pttBtn" class="ptt-btn"
+      onmousedown="startTalk()" onmouseup="stopTalk()" onmouseleave="stopTalk()"
+      ontouchstart="startTalk(event)" ontouchend="stopTalk(event)" ontouchcancel="stopTalk(event)">
+      <span style="font-size:2.4rem;">🎙️</span>
+      <span id="pttLabel">押しながら話す</span>
+    </button>
+
+    <div class="quick-signals">
+      <button class="sig-btn" onclick="sendSignal('⚠️ 敵発見！')">⚠️ 敵発見！</button>
+      <button class="sig-btn" onclick="sendSignal('🆘 援護たのむ！')">🆘 援護たのむ</button>
+      <button class="sig-btn" onclick="sendSignal('💀 ヒットされた')">💀 ヒット退場</button>
+    </div>
+  </div>
+
+  <div id="audioContainer" style="display:none;"></div>
+
+<script src="https://unpkg.com"></script>
+<script>
+  let team = 'red';
+  let peer = null;
+  let localStream = null;
+  let activeCalls = [];
+  let dataConns = [];
+  let isHost = false;
+  let isTalking = false;
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function radioBeep(type) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(type === 'in' ? 1200 : 850, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.08);
+  }
+
+  function selectTeam(t, el) {
+    team = t;
+    document.querySelectorAll('.ch-btn').forEach(b => b.classList.remove('active'));
+    el.classList.add('active');
+    setStatus('チャンネル変更：再度「通信開始」を押してください');
+  }
+
+  function setStatus(msg) {
+    document.getElementById('statusBox').textContent = msg;
+  }
+
+  async function connectRadio() {
+    const pass = document.getElementById('roomPass').value.trim().replace(/[^a-zA-Z0-9]/g, '');
+    if (!pass) return alert('半角英数字の合言葉を入力してください');
+
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      localStream.getAudioTracks().forEach(t => t.enabled = false);
+    } catch (e) {
+      return setStatus('❌ マイクが許可されていません（設定を確認）');
+    }
+
+    if (peer) peer.destroy();
+    activeCalls = [];
+    dataConns = [];
+
+    const hostId = `oido-radio-${pass}-${team}-host`;
+    setStatus('接続中...');
+
+    // まず親機（ホスト）として登録を試みる
+    peer = new Peer(hostId);
+
+    peer.on('open', () => {
+      isHost = true;
+      setStatus(`🟢 親機として待機中（${team.toUpperCase()} / ${pass}）`);
+    });
+
+    peer.on('error', (err) => {
+      if (err.type === 'unavailable-id') {
+        // すでに親機がいる場合は子機として接続
+        isHost = false;
+        peer.destroy();
+        joinAsClient(hostId, pass);
+      } else {
+        setStatus('⚠️ 通信エラー：もう一度押してください');
+      }
+    });
+
+    peer.on('call', (call) => {
+      call.answer(localStream);
+      setupCall(call);
+    });
+
+    peer.on('connection', (conn) => {
+      setupData(conn);
+    });
+  }
+
+  function joinAsClient(hostId, pass) {
+    peer = new Peer();
+    peer.on('open', () => {
+      setStatus(`🟢 接続完了！（${team.toUpperCase()} / ${pass}）`);
+      const call = peer.call(hostId, localStream);
+      setupCall(call);
+      const conn = peer.connect(hostId);
+      setupData(conn);
+    });
+    peer.on('error', () => setStatus('⚠️ 親機が見つかりません'));
+  }
+
+  function setupCall(call) {
+    activeCalls.push(call);
+    call.on('stream', (remoteStream) => {
+      const audio = document.createElement('audio');
+      audio.srcObject = remoteStream;
+      audio.autoplay = true;
+      document.getElementById('audioContainer').appendChild(audio);
+      setStatus('🟢 無線リンク確立！通話できます');
+    });
+  }
+
+  function setupData(conn) {
+    dataConns.push(conn);
+    conn.on('data', (data) => {
+      if (data.type === 'ptt') {
+        const btn = document.getElementById('pttBtn');
+        const lbl = document.getElementById('pttLabel');
+        if (data.talking) {
+          radioBeep('in');
+          btn.classList.add('receiving');
+          lbl.textContent = '📡 受信中...';
+        } else {
+          radioBeep('out');
+          btn.classList.remove('receiving');
+          lbl.textContent = '押しながら話す';
+        }
+      } else if (data.type === 'sig') {
+        radioBeep('in');
+        setStatus(`📩 受信信号：${data.text}`);
+        if ('speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(data.text);
+          u.lang = 'ja-JP';
+          speechSynthesis.speak(u);
+        }
+      }
+    });
+  }
+
+  function startTalk(e) {
+    if (e) e.preventDefault();
+    if (!localStream || isTalking) return;
+    isTalking = true;
+    radioBeep('in');
+    localStream.getAudioTracks().forEach(t => t.enabled = true);
+    const btn = document.getElementById('pttBtn');
+    btn.classList.add('talking');
+    document.getElementById('pttLabel').textContent = '🔴 送信中（話して！）';
+    dataConns.forEach(c => { if (c.open) c.send({ type: 'ptt', talking: true }); });
+  }
+
+  function stopTalk(e) {
+    if (e) e.preventDefault();
+    if (!isTalking) return;
+    isTalking = false;
+    radioBeep('out');
+    if (localStream) localStream.getAudioTracks().forEach(t => t.enabled = false);
+    const btn = document.getElementById('pttBtn');
+    btn.classList.remove('talking');
+    document.getElementById('pttLabel').textContent = '押しながら話す';
+    dataConns.forEach(c => { if (c.open) c.send({ type: 'ptt', talking: false }); });
+  }
+
+  function sendSignal(text) {
+    radioBeep('in');
+    setStatus(`📤 送信完了：${text}`);
+    dataConns.forEach(c => { if (c.open) c.send({ type: 'sig', text: text }); });
+  }
+</script>
+</body>
+</html>
+
