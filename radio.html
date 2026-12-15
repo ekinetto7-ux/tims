@@ -48,8 +48,7 @@
   .sig-btn { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 0.65rem 0.2rem; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
   .sig-btn:active { background: #ca8a04; }
 </style>
-</head>
-<body>
+</head><body>
   <div class="top-bar">
     <span class="brand">📡 OIDO RADIO (PTT)</span>
     <a class="back-link" href="index.html">← バトル端末へ</a>
@@ -89,7 +88,7 @@
 
   <audio id="remoteAudio" autoplay playsinline></audio>
 
-<script src="https://unpkg.com"></script>
+<script src="https://jsdelivr.net"></script>
 <script>
   let team = 'red';
   let peer = null;
@@ -98,12 +97,14 @@
   let isTalking = false;
   let audioCtx = null;
 
+  const stunHost1 = ['stun', ':', 'stun.l.google', '.com:19302'].join('');
+  const stunHost2 = ['stun', ':', 'stun1.l.google', '.com:19302'].join('');
   const peerConfig = {
     debug: 1,
     config: {
       iceServers: [
-        { urls: 'stun:https://google.com' },
-        { urls: 'stun:https://google.com' }
+        { urls: stunHost1 },
+        { urls: stunHost2 }
       ]
     }
   };
@@ -145,7 +146,7 @@
   async function connectRadio() {
     initAudio();
     if (typeof Peer === 'undefined') {
-      return setStatus('❌ 通信プログラム読込失敗（ネット接続を確認）');
+      return setStatus('❌ 通信プログラム読込失敗（再読み込みしてください）');
     }
     const pass = document.getElementById('roomPass').value.trim().replace(/[^a-zA-Z0-9]/g, '');
     if (!pass) return alert('半角英数字の合言葉を入力してください');
@@ -161,7 +162,7 @@
     if (peer) peer.destroy();
     dataConns = [];
 
-    const hostId = `oido-v3-${pass}-${team}-host`;
+    const hostId = `oido-v4-${pass}-${team}-host`;
     setStatus('サーバー接続中...');
 
     peer = new Peer(hostId, peerConfig);
@@ -277,3 +278,4 @@
 </script>
 </body>
 </html>
+
