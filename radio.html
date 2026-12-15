@@ -3,8 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>OIDO TACTICAL RADIO｜スマホ無線機（PTT）</title>
-<script src="https://unpkg.com"></script>
+<title>OIDO TACTICAL RADIO｜スマホ無線機（修正版）</title>
 <style>
   :root {
     --bg: #070a07; --panel: #111711; --border: #263326;
@@ -49,21 +48,22 @@
   .sig-btn { background: #1e293b; color: #f8fafc; border: 1px solid #475569; padding: 0.65rem 0.2rem; border-radius: 6px; font-size: 0.78rem; font-weight: bold; cursor: pointer; }
   .sig-btn:active { background: #ca8a04; }
 </style>
-</head><body>
+</head>
+<body>
   <div class="top-bar">
     <span class="brand">📡 OIDO RADIO (PTT)</span>
     <a class="back-link" href="index.html">← バトル端末へ</a>
   </div>
 
   <div class="card">
-    <div class="label">① チームチャンネル（同じチームの人は同じ色を選択）</div>
+    <div class="label">① チームチャンネル（同じチームは同じ色を選択）</div>
     <div class="ch-grid">
       <button class="ch-btn active" onclick="selectTeam('red', this)">🔴 赤チーム</button>
       <button class="ch-btn" onclick="selectTeam('yellow', this)">🟡 黄チーム</button>
       <button class="ch-btn" onclick="selectTeam('all', this)">📢 全員共通</button>
     </div>
 
-    <div class="label">② 合言葉（半角英数字・例：oido99）</div>
+    <div class="label">② 合言葉（半角英数字・全員同じ文字にする）</div>
     <div class="row">
       <input id="roomPass" type="text" value="oido2026" placeholder="半角英数字の合言葉">
       <button class="btn-conn" onclick="connectRadio()">通信開始</button>
@@ -87,26 +87,35 @@
     </div>
   </div>
 
-  <div id="audioContainer" style="display:none;"></div>
+  <audio id="remoteAudio" autoplay playsinline></audio>
 
 <script src="https://unpkg.com"></script>
 <script>
   let team = 'red';
   let peer = null;
   let localStream = null;
-  let activeCalls = [];
   let dataConns = [];
-  let isHost = false;
   let isTalking = false;
+  let audioCtx = null;
 
-  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    const a = document.getElementById('remoteAudio');
+    a.play().catch(() => {});
+  }
+
   function radioBeep(type) {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    initAudio();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.type = 'sine';
     osc.frequency.setValueAtTime(type === 'in' ? 1200 : 850, audioCtx.currentTime);
-    gain.gain.setValueAtTime(0.25, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
     gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.08);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
@@ -118,7 +127,7 @@
     team = t;
     document.querySelectorAll('.ch-btn').forEach(b => b.classList.remove('active'));
     el.classList.add('active');
-    setStatus('チャンネル変更：再度「通信開始」を押してください');
+    setStatus('チャンネル変更：「通信開始」を押してください');
   }
 
   function setStatus(msg) {
@@ -126,78 +135,79 @@
   }
 
   async function connectRadio() {
+    initAudio();
     const pass = document.getElementById('roomPass').value.trim().replace(/[^a-zA-Z0-9]/g, '');
     if (!pass) return alert('半角英数字の合言葉を入力してください');
 
+    setStatus('マイク起動中...');
     try {
       localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
       localStream.getAudioTracks().forEach(t => t.enabled = false);
     } catch (e) {
-      return setStatus('❌ マイクが許可されていません（設定を確認）');
+      return setStatus('❌ マイク許可が必要です（ブラウザ設定を確認）');
     }
 
     if (peer) peer.destroy();
-    activeCalls = [];
     dataConns = [];
 
-    const hostId = `oido-radio-${pass}-${team}-host`;
-    setStatus('接続中...');
+    const hostId = `oido-v2-${pass}-${team}-host`;
+    setStatus('無線サーバーへ接続中...');
 
-    // まず親機（ホスト）として登録を試みる
     peer = new Peer(hostId);
 
     peer.on('open', () => {
-      isHost = true;
       setStatus(`🟢 親機として待機中（${team.toUpperCase()} / ${pass}）`);
     });
 
     peer.on('error', (err) => {
       if (err.type === 'unavailable-id') {
-        // すでに親機がいる場合は子機として接続
-        isHost = false;
         peer.destroy();
         joinAsClient(hostId, pass);
       } else {
-        setStatus('⚠️ 通信エラー：もう一度押してください');
+        setStatus(`⚠️ 接続エラー(${err.type})：再試行してください`);
       }
     });
 
     peer.on('call', (call) => {
       call.answer(localStream);
-      setupCall(call);
+      attachStream(call);
     });
 
     peer.on('connection', (conn) => {
-      setupData(conn);
+      setupData(conn, true);
     });
   }
 
   function joinAsClient(hostId, pass) {
     peer = new Peer();
     peer.on('open', () => {
-      setStatus(`🟢 接続完了！（${team.toUpperCase()} / ${pass}）`);
+      setStatus(`🟢 親機へ発信中（${team.toUpperCase()} / ${pass}）`);
       const call = peer.call(hostId, localStream);
-      setupCall(call);
+      attachStream(call);
       const conn = peer.connect(hostId);
-      setupData(conn);
+      setupData(conn, false);
     });
-    peer.on('error', () => setStatus('⚠️ 親機が見つかりません'));
+    peer.on('error', (err) => setStatus(`⚠️ 接続失敗(${err.type})`));
   }
 
-  function setupCall(call) {
-    activeCalls.push(call);
+  function attachStream(call) {
     call.on('stream', (remoteStream) => {
-      const audio = document.createElement('audio');
-      audio.srcObject = remoteStream;
-      audio.autoplay = true;
-      document.getElementById('audioContainer').appendChild(audio);
-      setStatus('🟢 無線リンク確立！通話できます');
+      const audioEl = document.getElementById('remoteAudio');
+      audioEl.srcObject = remoteStream;
+      audioEl.play().catch(() => {});
+      setStatus('🟢 無線リンク確立！通話OK');
     });
   }
 
-  function setupData(conn) {
+  function setupData(conn, isHostNode) {
     dataConns.push(conn);
+    conn.on('open', () => {
+      setStatus('🟢 無線リンク確立！通話OK');
+    });
     conn.on('data', (data) => {
+      if (isHostNode) {
+        dataConns.forEach(c => { if (c !== conn && c.open) c.send(data); });
+      }
       if (data.type === 'ptt') {
         const btn = document.getElementById('pttBtn');
         const lbl = document.getElementById('pttLabel');
@@ -224,6 +234,7 @@
 
   function startTalk(e) {
     if (e) e.preventDefault();
+    initAudio();
     if (!localStream || isTalking) return;
     isTalking = true;
     radioBeep('in');
@@ -247,6 +258,7 @@
   }
 
   function sendSignal(text) {
+    initAudio();
     radioBeep('in');
     setStatus(`📤 送信完了：${text}`);
     dataConns.forEach(c => { if (c.open) c.send({ type: 'sig', text: text }); });
@@ -254,4 +266,3 @@
 </script>
 </body>
 </html>
-
